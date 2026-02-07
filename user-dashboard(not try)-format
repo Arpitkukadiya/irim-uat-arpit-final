@@ -1,0 +1,220 @@
+You are a senior full-stack web developer, UI/UX architect, and smart-city dashboard designer.
+
+Build a COMPLETE, PROFESSIONAL, and FULLY RESPONSIVE
+IRIM (Integrated Roadway Incident Management) USER WEB PORTAL
+using ONLY:
+- HTML
+- CSS
+- Vanilla JavaScript
+(no Bootstrap, no frameworks)
+
+This must look like a real government / smart-city production dashboard.
+
+------------------------------------------------------------------
+
+### SYSTEM CONTEXT
+IRIM is a real-time, incident-driven platform designed to monitor and display roadway incidents such as:
+- Accidents
+- Road Closures
+- Road Openings
+- Traffic Blockages
+
+The goal is to provide public users with accurate, timely, and location-based road incident information.
+
+------------------------------------------------------------------
+
+## 1️⃣ GLOBAL LAYOUT
+
+### Navbar (Top – Fixed)
+Create a modern professional navbar with:
+- Logo / Title: "IRIM – Smart Road Incident Portal"
+- Navbar menu items (clickable buttons):
+  - Live Map
+  - Dashboard
+  - Incidents Table
+  - Popular Routes
+  - Airport Parking
+  - Previous Events
+- Right side:
+  - Filter button (opens modal)
+  - Live status indicator (green dot + "Live")
+
+Navbar must:
+- Be responsive (collapse into hamburger on mobile)
+- Highlight active menu item
+- Control page content dynamically (SPA-style using JS)
+
+------------------------------------------------------------------
+
+## 2️⃣ FILTER SYSTEM (IMPORTANT)
+
+### Filter Button
+- Show a **Filter** button in the navbar
+- Clicking opens a **modal box (popup)**
+
+### Filter Modal Contents
+Include filters for:
+- Incident Type (checkboxes)
+  - Accident
+  - Road Closure
+  - Road Opening
+  - Blockage
+- Incident Status
+  - Active
+  - Resolved
+- Time Range
+  - Last 1 hour
+  - Today
+  - Last 7 days
+
+Buttons inside modal:
+- Apply Filters
+- Reset Filters
+- Close
+
+Filters must:
+- Work dynamically using JavaScript
+- Affect Live Map, Dashboard cards, and Table data
+- Close modal after applying
+
+------------------------------------------------------------------
+
+## 3️⃣ PAGE FUNCTIONALITY (ALL NAVBAR ITEMS MUST WORK)
+
+### 🔴 Live Map Page
+- Interactive map using Leaflet.js
+- Default center: India
+- Incident markers with color-coded icons:
+  - Red → Accident
+  - Orange → Road Closure
+  - Green → Road Opening
+  - Yellow → Blockage
+- Clicking marker shows popup:
+  - Incident type
+  - Description
+  - Location
+  - Time
+  - Status
+
+Map updates dynamically when filters are applied.
+
+------------------------------------------------------------------
+
+### 📊 Dashboard Page
+Create a professional GRID-BASED dashboard showing:
+
+#### Summary Cards
+- Total Incidents
+- Active Incidents
+- Accidents Today
+- Road Closures
+
+Each card:
+- Icon
+- Count
+- Hover animation
+
+#### Charts (JS-based simple visuals)
+- Incident type distribution (bar / pseudo chart)
+- Active vs Resolved
+
+Dashboard must update based on filters.
+
+------------------------------------------------------------------
+
+### 📋 Incidents Table Page
+- Responsive data table
+- Columns:
+  - ID
+  - Type
+  - Location
+  - Time
+  - Status
+- Status badges (color coded)
+- Table updates based on filters
+- Scrollable on mobile
+
+------------------------------------------------------------------
+
+### 🛣 Popular Routes Page
+- Cards showing major routes
+- Each card:
+  - Route name
+  - Traffic status
+  - Active incidents count
+- Simulated JS data
+
+------------------------------------------------------------------
+
+### ✈ Airport Parking Page
+- Cards for different airports
+- Parking availability status:
+  - Available
+  - Limited
+  - Full
+- Color-coded indicators
+
+------------------------------------------------------------------
+
+### 🕘 Previous Events Page
+- Timeline / list view
+- Past resolved incidents
+- Grouped by date
+- Clean, readable layout
+
+------------------------------------------------------------------
+
+## 4️⃣ DATA HANDLING
+
+Use a mock JavaScript data array with objects containing:
+- id
+- type
+- latitude
+- longitude
+- description
+- location
+- timestamp
+- status
+
+Use JS functions to:
+- Filter data
+- Render map markers
+- Render dashboard cards
+- Populate tables and lists
+
+Simulate live updates using setInterval.
+
+------------------------------------------------------------------
+
+## 5️⃣ UI & DESIGN RULES
+
+- Professional smart-city / government theme
+- Light background, dark navbar
+- Smooth transitions & hover effects
+- Modal animations
+- Mobile-first responsive design
+- Consistent spacing and typography
+
+------------------------------------------------------------------
+
+## 6️⃣ CODE OUTPUT FORMAT
+
+Provide:
+- index.html
+- style.css
+- script.js
+
+Each file must be:
+- Complete
+- Well-commented
+- Cleanly structured
+- Easy to understand
+
+------------------------------------------------------------------
+
+### FINAL GOAL
+The final output should feel like a REAL, PRODUCTION-READY
+"Live Road Incident Monitoring Portal"
+used by public users and authorities.
+
+Generate the FULL working code now.

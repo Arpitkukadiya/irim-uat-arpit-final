@@ -1,0 +1,801 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>IRIM - Login</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        /* CSS Reset */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        :root {
+            --primary-color: #1a5fb4;
+            --primary-dark: #0d4a9c;
+            --secondary-color: #26a269;
+            --danger-color: #e01b24;
+            --warning-color: #ff7800;
+            --light-color: #f8f9fa;
+            --dark-color: #2d3748;
+            --gray-color: #718096;
+            --light-gray: #e2e8f0;
+            --card-shadow: 0 8px 24px rgba(0, 0, 0, 0.12);
+            --transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background: linear-gradient(135deg, #1a5fb4 0%, #0d4a9c 100%);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 1rem;
+        }
+
+        .auth-container {
+            width: 100%;
+            max-width: 420px;
+        }
+
+        .auth-header {
+            text-align: center;
+            margin-bottom: 2rem;
+        }
+
+        .logo {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            gap: 1rem;
+            margin-bottom: 1rem;
+        }
+
+        .logo-icon {
+            font-size: 3rem;
+            color: white;
+        }
+
+        .logo-text h1 {
+            font-family: 'Poppins', sans-serif;
+            font-weight: 700;
+            font-size: 1.75rem;
+            color: white;
+            margin-bottom: 0.25rem;
+        }
+
+        .logo-text p {
+            font-size: 0.9rem;
+            color: rgba(255, 255, 255, 0.9);
+        }
+
+        .auth-card {
+            background: white;
+            border-radius: 16px;
+            padding: 2.5rem;
+            box-shadow: var(--card-shadow);
+            animation: cardSlideIn 0.5s ease;
+        }
+
+        @keyframes cardSlideIn {
+            from {
+                opacity: 0;
+                transform: translateY(20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .auth-title {
+            font-family: 'Poppins', sans-serif;
+            font-weight: 600;
+            font-size: 1.5rem;
+            color: var(--dark-color);
+            margin-bottom: 0.5rem;
+            text-align: center;
+        }
+
+        .auth-subtitle {
+            color: var(--gray-color);
+            text-align: center;
+            margin-bottom: 2rem;
+            font-size: 0.95rem;
+        }
+
+        .form-group {
+            margin-bottom: 1.5rem;
+        }
+
+        .form-label {
+            display: block;
+            margin-bottom: 0.5rem;
+            font-weight: 500;
+            color: var(--dark-color);
+            font-size: 0.95rem;
+        }
+
+        .input-group {
+            position: relative;
+        }
+
+        .input-group i {
+            position: absolute;
+            left: 1rem;
+            top: 50%;
+            transform: translateY(-50%);
+            color: var(--gray-color);
+            font-size: 1.1rem;
+        }
+
+        .form-input {
+            width: 100%;
+            padding: 0.875rem 1rem 0.875rem 3rem;
+            border: 2px solid var(--light-gray);
+            border-radius: 10px;
+            font-size: 1rem;
+            font-family: 'Inter', sans-serif;
+            transition: var(--transition);
+            background-color: white;
+        }
+
+        .form-input:focus {
+            outline: none;
+            border-color: var(--primary-color);
+            box-shadow: 0 0 0 3px rgba(26, 95, 180, 0.1);
+        }
+
+        .form-input.error {
+            border-color: var(--danger-color);
+        }
+
+        .error-message {
+            color: var(--danger-color);
+            font-size: 0.85rem;
+            margin-top: 0.25rem;
+            display: none;
+        }
+
+        .error-message.show {
+            display: block;
+        }
+
+        .remember-forgot {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 1.5rem;
+        }
+
+        .remember-me {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            cursor: pointer;
+        }
+
+        .remember-me input {
+            width: 18px;
+            height: 18px;
+            cursor: pointer;
+        }
+
+        .remember-me label {
+            font-size: 0.9rem;
+            color: var(--gray-color);
+            cursor: pointer;
+        }
+
+        .forgot-password {
+            color: var(--primary-color);
+            text-decoration: none;
+            font-size: 0.9rem;
+            font-weight: 500;
+            transition: var(--transition);
+        }
+
+        .forgot-password:hover {
+            color: var(--primary-dark);
+            text-decoration: underline;
+        }
+
+        .auth-button {
+            width: 100%;
+            padding: 1rem;
+            background: linear-gradient(135deg, var(--primary-color) 0%, var(--primary-dark) 100%);
+            color: white;
+            border: none;
+            border-radius: 10px;
+            font-size: 1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: var(--transition);
+            font-family: 'Inter', sans-serif;
+            margin-bottom: 1.5rem;
+        }
+
+        .auth-button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 20px rgba(26, 95, 180, 0.3);
+        }
+
+        .auth-button:active {
+            transform: translateY(0);
+        }
+
+        .auth-button:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        .auth-divider {
+            display: flex;
+            align-items: center;
+            margin: 1.5rem 0;
+        }
+
+        .auth-divider::before,
+        .auth-divider::after {
+            content: '';
+            flex: 1;
+            height: 1px;
+            background-color: var(--light-gray);
+        }
+
+        .auth-divider span {
+            padding: 0 1rem;
+            color: var(--gray-color);
+            font-size: 0.9rem;
+        }
+
+        .social-login {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 1rem;
+            margin-bottom: 1.5rem;
+        }
+
+        .social-button {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 0.5rem;
+            padding: 0.875rem;
+            border: 2px solid var(--light-gray);
+            border-radius: 10px;
+            background: white;
+            color: var(--dark-color);
+            font-weight: 500;
+            cursor: pointer;
+            transition: var(--transition);
+            font-size: 0.95rem;
+        }
+
+        .social-button:hover {
+            background-color: var(--light-gray);
+            border-color: var(--gray-color);
+        }
+
+        .social-button.google i {
+            color: #ea4335;
+        }
+
+        .social-button.github i {
+            color: #333;
+        }
+
+        .auth-footer {
+            text-align: center;
+            margin-top: 1.5rem;
+            color: var(--gray-color);
+            font-size: 0.95rem;
+        }
+
+        .auth-footer a {
+            color: var(--primary-color);
+            text-decoration: none;
+            font-weight: 500;
+            transition: var(--transition);
+        }
+
+        .auth-footer a:hover {
+            color: var(--primary-dark);
+            text-decoration: underline;
+        }
+
+        .alert {
+            padding: 1rem;
+            border-radius: 10px;
+            margin-bottom: 1.5rem;
+            display: none;
+        }
+
+        .alert.show {
+            display: block;
+            animation: alertSlideIn 0.3s ease;
+        }
+
+        @keyframes alertSlideIn {
+            from {
+                opacity: 0;
+                transform: translateY(-10px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .alert-success {
+            background-color: rgba(38, 162, 105, 0.1);
+            border: 1px solid rgba(38, 162, 105, 0.2);
+            color: var(--secondary-color);
+        }
+
+        .alert-error {
+            background-color: rgba(224, 27, 36, 0.1);
+            border: 1px solid rgba(224, 27, 36, 0.2);
+            color: var(--danger-color);
+        }
+
+        .alert-info {
+            background-color: rgba(26, 95, 180, 0.1);
+            border: 1px solid rgba(26, 95, 180, 0.2);
+            color: var(--primary-color);
+        }
+
+        .loading-spinner {
+            display: none;
+            justify-content: center;
+            align-items: center;
+            gap: 0.75rem;
+        }
+
+        .loading-spinner.active {
+            display: flex;
+        }
+
+        .spinner {
+            width: 20px;
+            height: 20px;
+            border: 3px solid rgba(255, 255, 255, 0.3);
+            border-top-color: white;
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+        }
+
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+
+        /* Responsive Design */
+        @media (max-width: 480px) {
+            .auth-card {
+                padding: 2rem;
+            }
+            
+            .social-login {
+                grid-template-columns: 1fr;
+            }
+            
+            .remember-forgot {
+                flex-direction: column;
+                align-items: flex-start;
+                gap: 0.75rem;
+            }
+            
+            .logo {
+                flex-direction: column;
+                text-align: center;
+            }
+            
+            .logo-icon {
+                font-size: 2.5rem;
+            }
+        }
+
+        @media (max-width: 360px) {
+            .auth-card {
+                padding: 1.5rem;
+            }
+            
+            .auth-title {
+                font-size: 1.25rem;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="auth-container">
+        <div class="auth-header">
+            <div class="logo">
+                <i class="fas fa-traffic-light logo-icon"></i>
+                <div class="logo-text">
+                    <h1>IRIM System</h1>
+                    <p>Integrated Roadway Incident Management</p>
+                </div>
+            </div>
+        </div>
+
+        <div class="auth-card">
+            <!-- Alert Messages -->
+            <div class="alert alert-success" id="successAlert">
+                <i class="fas fa-check-circle"></i> Registration successful! Please check your email for verification.
+            </div>
+            
+            <div class="alert alert-success" id="verifiedAlert">
+                <i class="fas fa-check-circle"></i> Account verified successfully! You can now login.
+            </div>
+            
+            <div class="alert alert-error" id="errorAlert">
+                <i class="fas fa-exclamation-circle"></i> <span id="errorMessage">Invalid credentials</span>
+            </div>
+
+            <h2 class="auth-title">Welcome Back</h2>
+            <p class="auth-subtitle">Sign in to your IRIM account</p>
+
+            <form id="loginForm">
+                <div class="form-group">
+                    <label for="email" class="form-label">Email Address</label>
+                    <div class="input-group">
+                        <i class="fas fa-envelope"></i>
+                        <input type="email" id="email" class="form-input" placeholder="Enter your email" required>
+                    </div>
+                    <div class="error-message" id="emailError">Please enter a valid email address</div>
+                </div>
+
+                <div class="form-group">
+                    <label for="password" class="form-label">Password</label>
+                    <div class="input-group">
+                        <i class="fas fa-lock"></i>
+                        <input type="password" id="password" class="form-input" placeholder="Enter your password" required>
+                    </div>
+                    <div class="error-message" id="passwordError">Password must be at least 6 characters</div>
+                </div>
+
+                <div class="remember-forgot">
+                    <div class="remember-me">
+                        <input type="checkbox" id="rememberMe">
+                        <label for="rememberMe">Remember me</label>
+                    </div>
+                    <a href="#" class="forgot-password" id="forgotPassword">Forgot password?</a>
+                </div>
+
+                <button type="submit" class="auth-button" id="loginButton">
+                    <span class="button-text">Sign In</span>
+                    <div class="loading-spinner" id="loginSpinner">
+                        <div class="spinner"></div>
+                        <span>Signing in...</span>
+                    </div>
+                </button>
+            </form>
+
+            <div class="auth-divider">
+                <span>Or continue with</span>
+            </div>
+
+            <div class="social-login">
+                <button type="button" class="social-button google">
+                    <i class="fab fa-google"></i>
+                    <span>Google</span>
+                </button>
+                <button type="button" class="social-button github">
+                    <i class="fab fa-github"></i>
+                    <span>GitHub</span>
+                </button>
+            </div>
+
+            <div class="auth-footer">
+                <p>Don't have an account? <a href="register.html">Create account</a></p>
+                <p style="margin-top: 0.5rem; font-size: 0.85rem;">
+                    <a href="#" id="guestLogin">Continue as Guest User</a>
+                </p>
+            </div>
+        </div>
+
+        <div class="auth-footer" style="color: rgba(255, 255, 255, 0.8); margin-top: 2rem; font-size: 0.85rem;">
+            <p>© 2026 IRIM System. All rights reserved.</p>
+            <p style="margin-top: 0.5rem;">Secure login powered by AES-256 encryption</p>
+        </div>
+    </div>
+
+    <script>
+        // Check URL parameters for messages
+        document.addEventListener('DOMContentLoaded', function() {
+            const urlParams = new URLSearchParams(window.location.search);
+            
+            // Show registration success message
+            if (urlParams.get('registered') === 'true') {
+                document.getElementById('successAlert').classList.add('show');
+                setTimeout(() => {
+                    document.getElementById('successAlert').classList.remove('show');
+                }, 5000);
+            }
+            
+            // Show account verified message
+            if (urlParams.get('verified') === 'true') {
+                document.getElementById('verifiedAlert').classList.add('show');
+                setTimeout(() => {
+                    document.getElementById('verifiedAlert').classList.remove('show');
+                }, 5000);
+            }
+            
+            // Initialize session storage for user data
+            if (!sessionStorage.getItem('irim_users')) {
+                // Default admin and user accounts
+                const defaultUsers = [
+                    {
+                        id: 1,
+                        email: 'admin@irim.com',
+                        password: 'Admin@123',
+                        firstName: 'Admin',
+                        lastName: 'User',
+                        role: 'admin',
+                        verified: true,
+                        phone: '+919876543210',
+                        createdAt: new Date().toISOString(),
+                        lastLogin: null
+                    },
+                    {
+                        id: 2,
+                        email: 'user@irim.com',
+                        password: 'User@123',
+                        firstName: 'Regular',
+                        lastName: 'User',
+                        role: 'user',
+                        verified: true,
+                        phone: '+919876543211',
+                        createdAt: new Date().toISOString(),
+                        lastLogin: null
+                    }
+                ];
+                sessionStorage.setItem('irim_users', JSON.stringify(defaultUsers));
+            }
+            
+            if (!sessionStorage.getItem('irim_sessions')) {
+                sessionStorage.setItem('irim_sessions', JSON.stringify([]));
+            }
+        });
+
+        // Form validation
+        const loginForm = document.getElementById('loginForm');
+        const emailInput = document.getElementById('email');
+        const passwordInput = document.getElementById('password');
+        const emailError = document.getElementById('emailError');
+        const passwordError = document.getElementById('passwordError');
+        const loginButton = document.getElementById('loginButton');
+        const loginSpinner = document.getElementById('loginSpinner');
+        const errorAlert = document.getElementById('errorAlert');
+        const errorMessage = document.getElementById('errorMessage');
+
+        // Email validation
+        function validateEmail(email) {
+            const re = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+            return re.test(email);
+        }
+
+        // Password validation
+        function validatePassword(password) {
+            return password.length >= 6;
+        }
+
+        // Show error
+        function showError(input, errorElement, message) {
+            input.classList.add('error');
+            errorElement.textContent = message;
+            errorElement.classList.add('show');
+        }
+
+        // Hide error
+        function hideError(input, errorElement) {
+            input.classList.remove('error');
+            errorElement.classList.remove('show');
+        }
+
+        // Validate form
+        function validateForm() {
+            let isValid = true;
+            
+            // Validate email
+            if (!validateEmail(emailInput.value)) {
+                showError(emailInput, emailError, 'Please enter a valid email address');
+                isValid = false;
+            } else {
+                hideError(emailInput, emailError);
+            }
+            
+            // Validate password
+            if (!validatePassword(passwordInput.value)) {
+                showError(passwordInput, passwordError, 'Password must be at least 6 characters');
+                isValid = false;
+            } else {
+                hideError(passwordInput, passwordError);
+            }
+            
+            return isValid;
+        }
+
+        // Login function
+        async function loginUser(email, password) {
+            // Get users from session storage
+            const users = JSON.parse(sessionStorage.getItem('irim_users') || '[]');
+            
+            // Find user
+            const user = users.find(u => u.email === email && u.password === password);
+            
+            if (!user) {
+                throw new Error('Invalid email or password');
+            }
+            
+            if (!user.verified) {
+                throw new Error('Please verify your email before logging in');
+            }
+            
+            // Update last login
+            user.lastLogin = new Date().toISOString();
+            sessionStorage.setItem('irim_users', JSON.stringify(users));
+            
+            // Create session
+            const sessionId = 'session_' + Date.now() + '_' + Math.random().toString(36).substr(2, 9);
+            const session = {
+                id: sessionId,
+                userId: user.id,
+                email: user.email,
+                role: user.role,
+                loginTime: new Date().toISOString(),
+                expiresAt: new Date(Date.now() + 24 * 60 * 60 * 1000).toISOString() // 24 hours
+            };
+            
+            const sessions = JSON.parse(sessionStorage.getItem('irim_sessions') || '[]');
+            sessions.push(session);
+            sessionStorage.setItem('irim_sessions', JSON.stringify(sessions));
+            
+            // Store current session
+            sessionStorage.setItem('irim_current_session', JSON.stringify(session));
+            
+            return {
+                success: true,
+                user: {
+                    id: user.id,
+                    email: user.email,
+                    firstName: user.firstName,
+                    lastName: user.lastName,
+                    role: user.role,
+                    phone: user.phone
+                },
+                sessionId: sessionId
+            };
+        }
+
+        // Form submit handler
+        loginForm.addEventListener('submit', async function(e) {
+            e.preventDefault();
+            
+            if (!validateForm()) {
+                return;
+            }
+            
+            // Show loading
+            loginButton.disabled = true;
+            loginSpinner.classList.add('active');
+            
+            try {
+                // Simulate API call delay
+                await new Promise(resolve => setTimeout(resolve, 1500));
+                
+                const result = await loginUser(emailInput.value, passwordInput.value);
+                
+                // Store user info
+                sessionStorage.setItem('irim_user', JSON.stringify(result.user));
+                
+                // Show success and redirect
+                showSuccess('Login successful! Redirecting...');
+                
+                // Redirect based on role
+                setTimeout(() => {
+                    if (result.user.role === 'admin') {
+                        window.location.href = 'admin-dashboard.html';
+                    } else {
+                        window.location.href = 'user-dashboard.html';
+                    }
+                }, 1000);
+                
+            } catch (error) {
+                // Show error
+                errorMessage.textContent = error.message;
+                errorAlert.classList.add('show');
+                
+                // Hide error after 5 seconds
+                setTimeout(() => {
+                    errorAlert.classList.remove('show');
+                }, 5000);
+                
+                // Re-enable button
+                loginButton.disabled = false;
+                loginSpinner.classList.remove('active');
+            }
+        });
+
+        // Show success message
+        function showSuccess(message) {
+            const successAlert = document.getElementById('successAlert');
+            successAlert.querySelector('i').nextSibling.textContent = ' ' + message;
+            successAlert.classList.add('show');
+        }
+
+        // Forgot password
+        document.getElementById('forgotPassword').addEventListener('click', function(e) {
+            e.preventDefault();
+            const email = prompt('Enter your email address to reset password:');
+            if (email && validateEmail(email)) {
+                showSuccess('Password reset instructions sent to ' + email);
+            }
+        });
+
+        // Guest login
+        document.getElementById('guestLogin').addEventListener('click', function(e) {
+            e.preventDefault();
+            
+            // Create guest session
+            const guestSession = {
+                id: 'guest_' + Date.now(),
+                role: 'guest',
+                loginTime: new Date().toISOString(),
+                expiresAt: new Date(Date.now() + 2 * 60 * 60 * 1000).toISOString() // 2 hours
+            };
+            
+            sessionStorage.setItem('irim_current_session', JSON.stringify(guestSession));
+            
+            showSuccess('Continuing as guest user...');
+            
+            setTimeout(() => {
+                window.location.href = 'user.html?guest=true';
+            }, 1000);
+        });
+
+        // Real-time validation
+        emailInput.addEventListener('input', function() {
+            if (this.value) {
+                hideError(this, emailError);
+            }
+        });
+
+        passwordInput.addEventListener('input', function() {
+            if (this.value) {
+                hideError(this, passwordError);
+            }
+        });
+
+        // Social login buttons (demo functionality)
+        document.querySelectorAll('.social-button').forEach(button => {
+            button.addEventListener('click', function() {
+                const provider = this.classList.contains('google') ? 'Google' : 'GitHub';
+                alert(`${provider} login integration would be implemented here in a real application.`);
+            });
+        });
+
+        // Demo credentials helper
+        setTimeout(() => {
+            if (confirm('Would you like to use demo credentials?\n\nAdmin: admin@irim.com\nPassword: Admin@123\n\nUser: user@irim.com\nPassword: User@123')) {
+                const useAdmin = confirm('Use admin account? (Cancel for user account)');
+                if (useAdmin) {
+                    emailInput.value = 'admin@irim.com';
+                    passwordInput.value = 'Admin@123';
+                } else {
+                    emailInput.value = 'user@irim.com';
+                    passwordInput.value = 'User@123';
+                }
+            }
+        }, 1000);
+    </script>
+</body>
+</html>

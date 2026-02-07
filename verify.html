@@ -1,0 +1,983 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>IRIM - Verify Email</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        /* CSS Reset */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        :root {
+            --primary-color: #1a5fb4;
+            --primary-dark: #0d4a9c;
+            --secondary-color: #26a269;
+            --danger-color: #e01b24;
+            --warning-color: #ff7800;
+            --light-color: #f8f9fa;
+            --dark-color: #2d3748;
+            --gray-color: #718096;
+            --light-gray: #e2e8f0;
+            --card-shadow: 0 8px 24px rgba(0, 0, 0, 0.12);
+            --transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background: linear-gradient(135deg, #1a5fb4 0%, #0d4a9c 100%);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 1rem;
+        }
+
+        .auth-container {
+            width: 100%;
+            max-width: 480px;
+        }
+
+        .auth-header {
+            text-align: center;
+            margin-bottom: 2rem;
+        }
+
+        .logo {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            gap: 1rem;
+            margin-bottom: 1rem;
+        }
+
+        .logo-icon {
+            font-size: 3rem;
+            color: white;
+        }
+
+        .logo-text h1 {
+            font-family: 'Poppins', sans-serif;
+            font-weight: 700;
+            font-size: 1.75rem;
+            color: white;
+            margin-bottom: 0.25rem;
+        }
+
+        .logo-text p {
+            font-size: 0.9rem;
+            color: rgba(255, 255, 255, 0.9);
+        }
+
+        .auth-card {
+            background: white;
+            border-radius: 16px;
+            padding: 2.5rem;
+            box-shadow: var(--card-shadow);
+            animation: cardSlideIn 0.5s ease;
+        }
+
+        @keyframes cardSlideIn {
+            from {
+                opacity: 0;
+                transform: translateY(20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .auth-title {
+            font-family: 'Poppins', sans-serif;
+            font-weight: 600;
+            font-size: 1.5rem;
+            color: var(--dark-color);
+            margin-bottom: 0.5rem;
+            text-align: center;
+        }
+
+        .auth-subtitle {
+            color: var(--gray-color);
+            text-align: center;
+            margin-bottom: 2rem;
+            font-size: 0.95rem;
+        }
+
+        .verification-info {
+            text-align: center;
+            margin-bottom: 2rem;
+            padding: 1rem;
+            background-color: rgba(26, 95, 180, 0.05);
+            border-radius: 10px;
+            border: 1px solid rgba(26, 95, 180, 0.1);
+        }
+
+        .verification-info p {
+            color: var(--dark-color);
+            margin-bottom: 0.5rem;
+        }
+
+        .email-display {
+            font-weight: 600;
+            color: var(--primary-color);
+            word-break: break-all;
+        }
+
+        .verification-instructions {
+            font-size: 0.9rem;
+            color: var(--gray-color);
+            margin-bottom: 2rem;
+            text-align: center;
+        }
+
+        .otp-container {
+            display: flex;
+            justify-content: center;
+            gap: 0.75rem;
+            margin-bottom: 2rem;
+        }
+
+        .otp-input {
+            width: 60px;
+            height: 70px;
+            border: 2px solid var(--light-gray);
+            border-radius: 10px;
+            font-size: 2rem;
+            font-weight: 700;
+            text-align: center;
+            font-family: 'Inter', sans-serif;
+            transition: var(--transition);
+            background-color: white;
+        }
+
+        .otp-input:focus {
+            outline: none;
+            border-color: var(--primary-color);
+            box-shadow: 0 0 0 3px rgba(26, 95, 180, 0.1);
+        }
+
+        .otp-input.filled {
+            border-color: var(--primary-color);
+            background-color: rgba(26, 95, 180, 0.05);
+        }
+
+        .otp-input.error {
+            border-color: var(--danger-color);
+            animation: shake 0.5s;
+        }
+
+        @keyframes shake {
+            0%, 100% { transform: translateX(0); }
+            25% { transform: translateX(-5px); }
+            75% { transform: translateX(5px); }
+        }
+
+        .timer-container {
+            text-align: center;
+            margin-bottom: 2rem;
+        }
+
+        .timer {
+            font-size: 1.25rem;
+            font-weight: 600;
+            color: var(--primary-color);
+            margin-bottom: 0.5rem;
+        }
+
+        .timer.expired {
+            color: var(--danger-color);
+        }
+
+        .resend-text {
+            color: var(--gray-color);
+            font-size: 0.9rem;
+        }
+
+        .resend-link {
+            color: var(--primary-color);
+            text-decoration: none;
+            font-weight: 500;
+            cursor: pointer;
+            transition: var(--transition);
+        }
+
+        .resend-link:hover {
+            color: var(--primary-dark);
+            text-decoration: underline;
+        }
+
+        .resend-link.disabled {
+            color: var(--gray-color);
+            cursor: not-allowed;
+            text-decoration: none;
+        }
+
+        .action-buttons {
+            display: flex;
+            gap: 1rem;
+            margin-bottom: 1.5rem;
+        }
+
+        .auth-button {
+            flex: 1;
+            padding: 1rem;
+            background: linear-gradient(135deg, var(--primary-color) 0%, var(--primary-dark) 100%);
+            color: white;
+            border: none;
+            border-radius: 10px;
+            font-size: 1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: var(--transition);
+            font-family: 'Inter', sans-serif;
+        }
+
+        .auth-button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 20px rgba(26, 95, 180, 0.3);
+        }
+
+        .auth-button:active {
+            transform: translateY(0);
+        }
+
+        .auth-button:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        .auth-button.secondary {
+            background: white;
+            border: 2px solid var(--light-gray);
+            color: var(--dark-color);
+        }
+
+        .auth-button.secondary:hover {
+            background-color: var(--light-gray);
+        }
+
+        .demo-hint {
+            background-color: rgba(245, 194, 17, 0.1);
+            border: 1px solid rgba(245, 194, 17, 0.2);
+            border-radius: 10px;
+            padding: 1rem;
+            margin-bottom: 1.5rem;
+            text-align: center;
+        }
+
+        .demo-hint p {
+            color: #8a6d3b;
+            font-size: 0.9rem;
+            margin-bottom: 0.5rem;
+        }
+
+        .demo-code {
+            font-weight: 700;
+            font-size: 1.25rem;
+            color: var(--primary-dark);
+            letter-spacing: 2px;
+            font-family: monospace;
+        }
+
+        .alert {
+            padding: 1rem;
+            border-radius: 10px;
+            margin-bottom: 1.5rem;
+            display: none;
+        }
+
+        .alert.show {
+            display: block;
+            animation: alertSlideIn 0.3s ease;
+        }
+
+        @keyframes alertSlideIn {
+            from {
+                opacity: 0;
+                transform: translateY(-10px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .alert-success {
+            background-color: rgba(38, 162, 105, 0.1);
+            border: 1px solid rgba(38, 162, 105, 0.2);
+            color: var(--secondary-color);
+        }
+
+        .alert-error {
+            background-color: rgba(224, 27, 36, 0.1);
+            border: 1px solid rgba(224, 27, 36, 0.2);
+            color: var(--danger-color);
+        }
+
+        .alert-info {
+            background-color: rgba(26, 95, 180, 0.1);
+            border: 1px solid rgba(26, 95, 180, 0.2);
+            color: var(--primary-color);
+        }
+
+        .loading-spinner {
+            display: none;
+            justify-content: center;
+            align-items: center;
+            gap: 0.75rem;
+        }
+
+        .loading-spinner.active {
+            display: flex;
+        }
+
+        .spinner {
+            width: 20px;
+            height: 20px;
+            border: 3px solid rgba(255, 255, 255, 0.3);
+            border-top-color: white;
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+        }
+
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+
+        .verification-success {
+            text-align: center;
+            padding: 2rem;
+            display: none;
+        }
+
+        .verification-success.show {
+            display: block;
+        }
+
+        .success-icon {
+            font-size: 4rem;
+            color: var(--secondary-color);
+            margin-bottom: 1.5rem;
+            animation: scaleIn 0.5s ease;
+        }
+
+        @keyframes scaleIn {
+            from {
+                transform: scale(0);
+                opacity: 0;
+            }
+            to {
+                transform: scale(1);
+                opacity: 1;
+            }
+        }
+
+        .success-title {
+            font-family: 'Poppins', sans-serif;
+            font-size: 1.75rem;
+            font-weight: 600;
+            color: var(--dark-color);
+            margin-bottom: 1rem;
+        }
+
+        .success-message {
+            color: var(--gray-color);
+            margin-bottom: 2rem;
+            line-height: 1.6;
+        }
+
+        /* Responsive Design */
+        @media (max-width: 480px) {
+            .auth-card {
+                padding: 2rem;
+            }
+            
+            .otp-container {
+                gap: 0.5rem;
+            }
+            
+            .otp-input {
+                width: 50px;
+                height: 60px;
+                font-size: 1.75rem;
+            }
+            
+            .action-buttons {
+                flex-direction: column;
+            }
+            
+            .logo {
+                flex-direction: column;
+                text-align: center;
+            }
+            
+            .logo-icon {
+                font-size: 2.5rem;
+            }
+        }
+
+        @media (max-width: 360px) {
+            .auth-card {
+                padding: 1.5rem;
+            }
+            
+            .otp-input {
+                width: 45px;
+                height: 55px;
+                font-size: 1.5rem;
+            }
+            
+            .auth-title {
+                font-size: 1.25rem;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="auth-container">
+        <div class="auth-header">
+            <div class="logo">
+                <i class="fas fa-traffic-light logo-icon"></i>
+                <div class="logo-text">
+                    <h1>IRIM System</h1>
+                    <p>Integrated Roadway Incident Management</p>
+                </div>
+            </div>
+        </div>
+
+        <div class="auth-card">
+            <!-- Alert Messages -->
+            <div class="alert alert-error" id="errorAlert">
+                <i class="fas fa-exclamation-circle"></i> <span id="errorMessage"></span>
+            </div>
+
+            <div class="alert alert-success" id="successAlert">
+                <i class="fas fa-check-circle"></i> <span id="successMessage"></span>
+            </div>
+
+            <!-- Verification Form -->
+            <div id="verificationForm">
+                <h2 class="auth-title">Verify Your Email</h2>
+                <p class="auth-subtitle">Enter the 6-digit code sent to your email</p>
+
+                <div class="verification-info">
+                    <p>Verification code sent to:</p>
+                    <p class="email-display" id="userEmail">Loading...</p>
+                </div>
+
+                <div class="verification-instructions">
+                    <p>Check your email inbox for the verification code. If you don't see it, check your spam folder.</p>
+                </div>
+
+                <!-- Demo Hint -->
+                <div class="demo-hint" id="demoHint">
+                    <p>For demo purposes, use this verification code:</p>
+                    <div class="demo-code" id="demoCode">000000</div>
+                    <p style="margin-top: 0.5rem; font-size: 0.8rem;">(In production, this would be sent to your email)</p>
+                </div>
+
+                <form id="verifyForm">
+                    <div class="otp-container">
+                        <input type="text" class="otp-input" maxlength="1" data-index="1" inputmode="numeric" pattern="[0-9]">
+                        <input type="text" class="otp-input" maxlength="1" data-index="2" inputmode="numeric" pattern="[0-9]">
+                        <input type="text" class="otp-input" maxlength="1" data-index="3" inputmode="numeric" pattern="[0-9]">
+                        <input type="text" class="otp-input" maxlength="1" data-index="4" inputmode="numeric" pattern="[0-9]">
+                        <input type="text" class="otp-input" maxlength="1" data-index="5" inputmode="numeric" pattern="[0-9]">
+                        <input type="text" class="otp-input" maxlength="1" data-index="6" inputmode="numeric" pattern="[0-9]">
+                    </div>
+
+                    <div class="timer-container">
+                        <div class="timer" id="timer">05:00</div>
+                        <p class="resend-text">
+                            Didn't receive the code? 
+                            <a href="#" class="resend-link" id="resendLink">Resend Code</a>
+                            <span id="resendCountdown" style="display: none;"> in <span id="countdown">60</span>s</span>
+                        </p>
+                    </div>
+
+                    <div class="action-buttons">
+                        <button type="button" class="auth-button secondary" id="backButton">
+                            <i class="fas fa-arrow-left"></i> Back
+                        </button>
+                        <button type="submit" class="auth-button" id="verifyButton">
+                            <span class="button-text">Verify Email</span>
+                            <div class="loading-spinner" id="verifySpinner">
+                                <div class="spinner"></div>
+                                <span>Verifying...</span>
+                            </div>
+                        </button>
+                    </div>
+                </form>
+            </div>
+
+            <!-- Success Screen -->
+            <div class="verification-success" id="successScreen">
+                <div class="success-icon">
+                    <i class="fas fa-check-circle"></i>
+                </div>
+                <h2 class="success-title">Email Verified!</h2>
+                <p class="success-message">
+                    Your email has been successfully verified. 
+                    Your account is now active and ready to use.
+                </p>
+                <button class="auth-button" id="continueButton">
+                    Continue to Dashboard
+                </button>
+            </div>
+
+            <div class="auth-footer" style="text-align: center; margin-top: 2rem; color: var(--gray-color); font-size: 0.85rem;">
+                <p>Having trouble? <a href="mailto:support@irim.com">Contact Support</a></p>
+            </div>
+        </div>
+
+        <div class="auth-footer" style="color: rgba(255, 255, 255, 0.8); margin-top: 2rem; font-size: 0.85rem; text-align: center;">
+            <p>© 2026 IRIM System. All rights reserved.</p>
+            <p style="margin-top: 0.5rem;">Security verified by SSL encryption</p>
+        </div>
+    </div>
+
+    <script>
+        // Initialize verification
+        document.addEventListener('DOMContentLoaded', function() {
+            // Get email from URL or session storage
+            const urlParams = new URLSearchParams(window.location.search);
+            let email = urlParams.get('email');
+            
+            if (!email) {
+                email = sessionStorage.getItem('verify_email');
+            }
+            
+            if (!email) {
+                // No email found, redirect to register
+                showError('No email found for verification. Please register first.');
+                setTimeout(() => {
+                    window.location.href = 'register.html';
+                }, 3000);
+                return;
+            }
+            
+            // Display email
+            document.getElementById('userEmail').textContent = email;
+            
+            // Get verification code from session storage (for demo)
+            const demoCode = sessionStorage.getItem('pending_verification_code') || '123456';
+            document.getElementById('demoCode').textContent = demoCode;
+            
+            // Store email for resend functionality
+            sessionStorage.setItem('current_verify_email', email);
+            
+            // Initialize OTP inputs
+            initializeOTPInputs();
+            
+            // Start timer
+            startTimer(5 * 60); // 5 minutes
+            
+            // Check if already verified
+            checkIfAlreadyVerified(email);
+        });
+
+        // DOM Elements
+        const verifyForm = document.getElementById('verifyForm');
+        const otpInputs = document.querySelectorAll('.otp-input');
+        const verifyButton = document.getElementById('verifyButton');
+        const verifySpinner = document.getElementById('verifySpinner');
+        const errorAlert = document.getElementById('errorAlert');
+        const errorMessage = document.getElementById('errorMessage');
+        const successAlert = document.getElementById('successAlert');
+        const successMessage = document.getElementById('successMessage');
+        const verificationForm = document.getElementById('verificationForm');
+        const successScreen = document.getElementById('successScreen');
+        const timerElement = document.getElementById('timer');
+        const resendLink = document.getElementById('resendLink');
+        const resendCountdown = document.getElementById('resendCountdown');
+        const countdownElement = document.getElementById('countdown');
+        const backButton = document.getElementById('backButton');
+        const continueButton = document.getElementById('continueButton');
+        const demoHint = document.getElementById('demoHint');
+
+        // Variables
+        let timerInterval;
+        let canResend = false;
+        let resendCountdownInterval;
+        let remainingTime = 60; // 60 seconds for resend countdown
+
+        // Initialize OTP inputs
+        function initializeOTPInputs() {
+            otpInputs.forEach((input, index) => {
+                // Focus management
+                input.addEventListener('input', function(e) {
+                    const value = e.target.value;
+                    
+                    // Only allow numbers
+                    if (!/^\d*$/.test(value)) {
+                        e.target.value = '';
+                        return;
+                    }
+                    
+                    if (value.length === 1) {
+                        e.target.classList.add('filled');
+                        
+                        // Move to next input if available
+                        if (index < otpInputs.length - 1) {
+                            otpInputs[index + 1].focus();
+                        }
+                    } else {
+                        e.target.classList.remove('filled');
+                    }
+                    
+                    // Update verify button state
+                    updateVerifyButtonState();
+                });
+                
+                // Handle paste
+                input.addEventListener('paste', function(e) {
+                    e.preventDefault();
+                    const pasteData = e.clipboardData.getData('text').trim();
+                    
+                    if (/^\d{6}$/.test(pasteData)) {
+                        // Fill all inputs with pasted data
+                        pasteData.split('').forEach((char, i) => {
+                            if (otpInputs[i]) {
+                                otpInputs[i].value = char;
+                                otpInputs[i].classList.add('filled');
+                            }
+                        });
+                        
+                        // Focus last input
+                        otpInputs[5].focus();
+                        updateVerifyButtonState();
+                    }
+                });
+                
+                // Handle backspace
+                input.addEventListener('keydown', function(e) {
+                    if (e.key === 'Backspace' && !this.value && index > 0) {
+                        otpInputs[index - 1].focus();
+                        otpInputs[index - 1].value = '';
+                        otpInputs[index - 1].classList.remove('filled');
+                    }
+                });
+            });
+        }
+
+        // Get OTP code
+        function getOTPCode() {
+            let code = '';
+            otpInputs.forEach(input => {
+                code += input.value;
+            });
+            return code;
+        }
+
+        // Check if OTP is complete
+        function isOTPComplete() {
+            return getOTPCode().length === 6;
+        }
+
+        // Update verify button state
+        function updateVerifyButtonState() {
+            verifyButton.disabled = !isOTPComplete();
+        }
+
+        // Show error
+        function showError(message) {
+            errorMessage.textContent = message;
+            errorAlert.classList.add('show');
+            
+            // Shake OTP inputs
+            otpInputs.forEach(input => {
+                input.classList.add('error');
+                setTimeout(() => {
+                    input.classList.remove('error');
+                }, 500);
+            });
+            
+            // Auto hide after 5 seconds
+            setTimeout(() => {
+                errorAlert.classList.remove('show');
+            }, 5000);
+        }
+
+        // Show success alert
+        function showSuccess(message) {
+            successMessage.textContent = message;
+            successAlert.classList.add('show');
+            
+            setTimeout(() => {
+                successAlert.classList.remove('show');
+            }, 3000);
+        }
+
+        // Start timer
+        function startTimer(duration) {
+            let timer = duration;
+            clearInterval(timerInterval);
+            
+            timerInterval = setInterval(() => {
+                const minutes = Math.floor(timer / 60);
+                const seconds = timer % 60;
+                
+                timerElement.textContent = 
+                    minutes.toString().padStart(2, '0') + ':' + 
+                    seconds.toString().padStart(2, '0');
+                
+                if (timer <= 0) {
+                    clearInterval(timerInterval);
+                    timerElement.textContent = '00:00';
+                    timerElement.classList.add('expired');
+                    canResend = true;
+                    resendLink.classList.remove('disabled');
+                }
+                
+                timer--;
+            }, 1000);
+        }
+
+        // Start resend countdown
+        function startResendCountdown() {
+            remainingTime = 60;
+            canResend = false;
+            resendLink.classList.add('disabled');
+            resendCountdown.style.display = 'inline';
+            
+            clearInterval(resendCountdownInterval);
+            
+            resendCountdownInterval = setInterval(() => {
+                countdownElement.textContent = remainingTime;
+                
+                if (remainingTime <= 0) {
+                    clearInterval(resendCountdownInterval);
+                    resendCountdown.style.display = 'none';
+                    canResend = true;
+                    resendLink.classList.remove('disabled');
+                }
+                
+                remainingTime--;
+            }, 1000);
+        }
+
+        // Check if user is already verified
+        function checkIfAlreadyVerified(email) {
+            const users = JSON.parse(sessionStorage.getItem('irim_users') || '[]');
+            const user = users.find(u => u.email === email);
+            
+            if (user && user.verified) {
+                // Already verified, show success screen
+                showVerificationSuccess();
+            }
+        }
+
+        // Verify OTP
+        async function verifyOTP(email, code) {
+            // Get verifications from session storage
+            const verifications = JSON.parse(sessionStorage.getItem('irim_verifications') || '[]');
+            const users = JSON.parse(sessionStorage.getItem('irim_users') || '[]');
+            
+            // Find verification for this email
+            const verification = verifications.find(v => v.email === email);
+            
+            if (!verification) {
+                throw new Error('No verification request found for this email');
+            }
+            
+            // Check if code matches
+            if (verification.code !== code) {
+                throw new Error('Invalid verification code');
+            }
+            
+            // Check if expired
+            const expiresAt = new Date(verification.expiresAt);
+            if (expiresAt < new Date()) {
+                throw new Error('Verification code has expired');
+            }
+            
+            // Mark verification as verified
+            verification.verified = true;
+            verification.verifiedAt = new Date().toISOString();
+            
+            // Update user verification status
+            const userIndex = users.findIndex(u => u.email === email);
+            if (userIndex !== -1) {
+                users[userIndex].verified = true;
+            }
+            
+            // Save updated data
+            sessionStorage.setItem('irim_verifications', JSON.stringify(verifications));
+            sessionStorage.setItem('irim_users', JSON.stringify(users));
+            
+            // Remove pending verification data
+            sessionStorage.removeItem('pending_verification_email');
+            sessionStorage.removeItem('pending_verification_code');
+            
+            return {
+                success: true,
+                email: email
+            };
+        }
+
+        // Show verification success
+        function showVerificationSuccess() {
+            verificationForm.style.display = 'none';
+            successScreen.classList.add('show');
+            
+            // Clear timer
+            clearInterval(timerInterval);
+            
+            // Store verification success in session
+            sessionStorage.setItem('verification_completed', 'true');
+        }
+
+        // Form submit handler
+        verifyForm.addEventListener('submit', async function(e) {
+            e.preventDefault();
+            
+            if (!isOTPComplete()) {
+                showError('Please enter the complete 6-digit code');
+                return;
+            }
+            
+            const email = document.getElementById('userEmail').textContent;
+            const code = getOTPCode();
+            
+            // Show loading
+            verifyButton.disabled = true;
+            verifySpinner.classList.add('active');
+            
+            try {
+                // Simulate API call delay
+                await new Promise(resolve => setTimeout(resolve, 1500));
+                
+                const result = await verifyOTP(email, code);
+                
+                // Show success and transition to success screen
+                showVerificationSuccess();
+                
+            } catch (error) {
+                // Show error
+                showError(error.message);
+                
+                // Re-enable button
+                verifyButton.disabled = false;
+                verifySpinner.classList.remove('active');
+            }
+        });
+
+        // Resend code
+        resendLink.addEventListener('click', function(e) {
+            e.preventDefault();
+            
+            if (!canResend) return;
+            
+            const email = document.getElementById('userEmail').textContent;
+            
+            // Generate new verification code
+            const newCode = Math.floor(100000 + Math.random() * 900000).toString();
+            
+            // Update verification in session storage
+            const verifications = JSON.parse(sessionStorage.getItem('irim_verifications') || '[]');
+            const verificationIndex = verifications.findIndex(v => v.email === email);
+            
+            if (verificationIndex !== -1) {
+                verifications[verificationIndex].code = newCode;
+                verifications[verificationIndex].createdAt = new Date().toISOString();
+                verifications[verificationIndex].expiresAt = new Date(Date.now() + 24 * 60 * 60 * 1000).toISOString();
+                verifications[verificationIndex].verified = false;
+                
+                sessionStorage.setItem('irim_verifications', JSON.stringify(verifications));
+                
+                // Update demo code display
+                document.getElementById('demoCode').textContent = newCode;
+                sessionStorage.setItem('pending_verification_code', newCode);
+                
+                // Show success message
+                showSuccess('New verification code sent to your email');
+                
+                // Reset OTP inputs
+                otpInputs.forEach(input => {
+                    input.value = '';
+                    input.classList.remove('filled');
+                });
+                otpInputs[0].focus();
+                updateVerifyButtonState();
+                
+                // Reset and start timer
+                timerElement.classList.remove('expired');
+                startTimer(5 * 60);
+                
+                // Start resend countdown
+                startResendCountdown();
+            }
+        });
+
+        // Back button
+        backButton.addEventListener('click', function() {
+            window.location.href = 'register.html?verify_pending=true';
+        });
+
+        // Continue button
+        continueButton.addEventListener('click', function() {
+            const email = document.getElementById('userEmail').textContent;
+            
+            // Store email for auto-login
+            sessionStorage.setItem('auto_login_email', email);
+            
+            // Redirect to login with verification success parameter
+            window.location.href = `index.html?verified=true&email=${encodeURIComponent(email)}`;
+        });
+
+        // Auto-fill demo code on click
+        document.getElementById('demoCode').addEventListener('click', function() {
+            const demoCode = this.textContent;
+            
+            // Fill OTP inputs
+            demoCode.split('').forEach((char, index) => {
+                if (otpInputs[index]) {
+                    otpInputs[index].value = char;
+                    otpInputs[index].classList.add('filled');
+                }
+            });
+            
+            // Focus last input and update button state
+            otpInputs[5].focus();
+            updateVerifyButtonState();
+            
+            // Show hint
+            showSuccess('Demo code auto-filled. Click "Verify Email" to continue.');
+        });
+
+        // Auto-focus first OTP input on page load
+        setTimeout(() => {
+            otpInputs[0].focus();
+        }, 500);
+
+        // Keyboard shortcuts
+        document.addEventListener('keydown', function(e) {
+            // Ctrl+V to paste demo code
+            if (e.ctrlKey && e.key === 'v') {
+                e.preventDefault();
+                document.getElementById('demoCode').click();
+            }
+            
+            // Enter to submit form
+            if (e.key === 'Enter' && isOTPComplete()) {
+                verifyForm.requestSubmit();
+            }
+        });
+
+        // Hide demo hint after 10 seconds
+        setTimeout(() => {
+            demoHint.style.opacity = '0.7';
+            demoHint.style.transition = 'opacity 0.5s';
+        }, 10000);
+    </script>
+</body>
+</html>

@@ -1,0 +1,3454 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>IRIM – Live Road Incidents</title>
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"
+          integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY="
+          crossorigin=""/>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        /* CSS Reset and Base Styles */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        :root {
+            --primary-color: #1a5fb4;
+            --primary-dark: #0d4a9c;
+            --secondary-color: #26a269;
+            --danger-color: #e01b24;
+            --warning-color: #ff7800;
+            --info-color: #f5c211;
+            --light-color: #f8f9fa;
+            --dark-color: #2d3748;
+            --gray-color: #718096;
+            --light-gray: #e2e8f0;
+            --card-shadow: 0 8px 24px rgba(0, 0, 0, 0.12);
+            --transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            line-height: 1.6;
+            color: var(--dark-color);
+            background-color: #f5f7fa;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+        }
+
+        /* Header Styles */
+        .header {
+            background: linear-gradient(135deg, #1a5fb4 0%, #0d4a9c 100%);
+            padding: 1rem 2rem;
+            position: sticky;
+            top: 0;
+            z-index: 1000;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+        }
+
+        .header-container {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            max-width: 100%;
+        }
+
+        .logo-container {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+        }
+
+        .logo-icon {
+            font-size: 2.5rem;
+            color: white;
+        }
+
+        .logo-title {
+            font-family: 'Poppins', sans-serif;
+            font-weight: 700;
+            font-size: 1.5rem;
+            color: white;
+            letter-spacing: -0.5px;
+        }
+
+        .logo-subtitle {
+            font-size: 0.875rem;
+            color: rgba(255, 255, 255, 0.9);
+        }
+
+        .header-controls {
+            display: flex;
+            align-items: center;
+            gap: 1.5rem;
+        }
+
+        .status-container {
+            display: flex;
+            flex-direction: column;
+            align-items: flex-end;
+            gap: 0.5rem;
+        }
+
+        .status-badge {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            background-color: rgba(255, 255, 255, 0.15);
+            color: white;
+            padding: 0.5rem 1.25rem;
+            border-radius: 50px;
+            font-weight: 600;
+            font-size: 0.875rem;
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+        }
+
+        .status-indicator {
+            display: inline-block;
+            width: 10px;
+            height: 10px;
+            background-color: #4ade80;
+            border-radius: 50%;
+            animation: pulse 2s infinite;
+            box-shadow: 0 0 0 rgba(74, 222, 128, 0.4);
+        }
+
+        @keyframes pulse {
+            0% {
+                transform: scale(0.95);
+                box-shadow: 0 0 0 0 rgba(74, 222, 128, 0.7);
+            }
+            70% {
+                transform: scale(1);
+                box-shadow: 0 0 0 10px rgba(74, 222, 128, 0);
+            }
+            100% {
+                transform: scale(0.95);
+                box-shadow: 0 0 0 0 rgba(74, 222, 128, 0);
+            }
+        }
+
+        .last-updated {
+            font-size: 0.875rem;
+            color: rgba(255, 255, 255, 0.8);
+        }
+
+        /* Navigation Bar */
+        .navbar {
+            background-color: white;
+            padding: 0.75rem 2rem;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
+            border-bottom: 1px solid var(--light-gray);
+        }
+
+        .nav-container {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .nav-links {
+            display: flex;
+            gap: 0.5rem;
+            list-style: none;
+        }
+
+        .nav-link {
+            color: var(--gray-color);
+            text-decoration: none;
+            font-weight: 500;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            padding: 0.75rem 1.25rem;
+            border-radius: 8px;
+            transition: var(--transition);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .nav-link:hover {
+            background-color: rgba(26, 95, 180, 0.05);
+            color: var(--primary-color);
+        }
+
+        .nav-link.active {
+            background: linear-gradient(135deg, var(--primary-color) 0%, var(--primary-dark) 100%);
+            color: white;
+            box-shadow: 0 4px 12px rgba(26, 95, 180, 0.25);
+        }
+
+        .nav-link.active::before {
+            content: '';
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            height: 3px;
+            background: white;
+            border-radius: 0 0 8px 8px;
+        }
+
+        .nav-actions {
+            display: flex;
+            gap: 1rem;
+            align-items: center;
+        }
+
+        .nav-btn {
+            background: white;
+            border: 1px solid var(--light-gray);
+            border-radius: 8px;
+            padding: 0.75rem 1.25rem;
+            font-weight: 500;
+            color: var(--dark-color);
+            cursor: pointer;
+            transition: var(--transition);
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            font-size: 0.95rem;
+        }
+
+        .nav-btn:hover {
+            background-color: var(--light-gray);
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+        }
+
+        .nav-btn.primary {
+            background: linear-gradient(135deg, var(--secondary-color) 0%, #1d9d6b 100%);
+            color: white;
+            border: none;
+        }
+
+        .nav-btn.primary:hover {
+            background: linear-gradient(135deg, #1d9d6b 0%, #168655 100%);
+            box-shadow: 0 4px 12px rgba(38, 162, 105, 0.3);
+        }
+
+        .nav-mobile-toggle {
+            display: none;
+            background: none;
+            border: 1px solid var(--light-gray);
+            border-radius: 8px;
+            padding: 0.75rem;
+            color: var(--dark-color);
+            font-size: 1.25rem;
+            cursor: pointer;
+        }
+
+        /* Main Content Area */
+        .main-content {
+            flex: 1;
+            padding: 2rem;
+            overflow-y: auto;
+            background-color: #f8fafc;
+        }
+
+        .content-header {
+            margin-bottom: 2rem;
+        }
+
+        .content-header h1 {
+            font-family: 'Poppins', sans-serif;
+            font-weight: 600;
+            font-size: 2rem;
+            color: var(--dark-color);
+            margin-bottom: 0.5rem;
+        }
+
+        .content-subtitle {
+            color: var(--gray-color);
+            font-size: 1rem;
+        }
+
+        /* Map Container */
+        .map-container {
+            background-color: white;
+            border-radius: 16px;
+            box-shadow: var(--card-shadow);
+            overflow: hidden;
+            margin-bottom: 2rem;
+            position: relative;
+        }
+
+        .map-header {
+            padding: 1.5rem;
+            border-bottom: 1px solid var(--light-gray);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            background: linear-gradient(135deg, #f8fafc 0%, #ffffff 100%);
+        }
+
+        .map-header h2 {
+            font-family: 'Poppins', sans-serif;
+            font-weight: 600;
+            font-size: 1.5rem;
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+            color: var(--dark-color);
+        }
+
+        .map-controls {
+            display: flex;
+            gap: 0.75rem;
+        }
+
+        .map-control-btn {
+            background-color: white;
+            border: 1px solid var(--light-gray);
+            border-radius: 8px;
+            padding: 0.75rem 1.25rem;
+            cursor: pointer;
+            transition: var(--transition);
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            font-weight: 500;
+            color: var(--dark-color);
+        }
+
+        .map-control-btn:hover {
+            background-color: var(--light-gray);
+            transform: translateY(-2px);
+            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
+        }
+
+        .map-control-btn.primary {
+            background: linear-gradient(135deg, var(--primary-color) 0%, var(--primary-dark) 100%);
+            color: white;
+            border: none;
+        }
+
+        .map-control-btn.primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 16px rgba(26, 95, 180, 0.25);
+        }
+
+        #map {
+            height: 600px;
+            width: 100%;
+        }
+
+        /* Dashboard Grid */
+        .dashboard-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(350px, 1fr));
+            gap: 1.5rem;
+            margin-bottom: 2rem;
+        }
+
+        .dashboard-card {
+            background-color: white;
+            border-radius: 16px;
+            padding: 1.75rem;
+            box-shadow: var(--card-shadow);
+            transition: var(--transition);
+            border: 1px solid transparent;
+        }
+
+        .dashboard-card:hover {
+            transform: translateY(-4px);
+            box-shadow: 0 12px 32px rgba(0, 0, 0, 0.15);
+            border-color: var(--light-gray);
+        }
+
+        .dashboard-card-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            margin-bottom: 1.5rem;
+        }
+
+        .dashboard-card-header h3 {
+            font-family: 'Poppins', sans-serif;
+            font-weight: 600;
+            font-size: 1.25rem;
+            color: var(--dark-color);
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+        }
+
+        .card-badge {
+            padding: 0.25rem 0.75rem;
+            border-radius: 20px;
+            font-size: 0.75rem;
+            font-weight: 600;
+            background-color: var(--light-gray);
+            color: var(--gray-color);
+        }
+
+        /* Statistics Grid */
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(120px, 1fr));
+            gap: 1rem;
+            margin-top: 1rem;
+        }
+
+        .stat-item {
+            background: linear-gradient(135deg, #f8fafc 0%, #ffffff 100%);
+            border-radius: 12px;
+            padding: 1.25rem;
+            text-align: center;
+            border: 1px solid var(--light-gray);
+            transition: var(--transition);
+        }
+
+        .stat-item:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+        }
+
+        .stat-value {
+            font-size: 2rem;
+            font-weight: 700;
+            color: var(--primary-color);
+            line-height: 1;
+            margin-bottom: 0.5rem;
+        }
+
+        .stat-label {
+            font-size: 0.875rem;
+            color: var(--gray-color);
+            font-weight: 500;
+        }
+
+        /* Popular Routes Grid */
+        .routes-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 1rem;
+            margin-top: 1rem;
+        }
+
+        .route-card {
+            background: linear-gradient(135deg, #ffffff 0%, #f8fafc 100%);
+            border-radius: 12px;
+            padding: 1.25rem;
+            border: 1px solid var(--light-gray);
+            transition: var(--transition);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .route-card:hover {
+            transform: translateY(-4px);
+            box-shadow: 0 8px 24px rgba(0, 0, 0, 0.1);
+            border-color: var(--primary-color);
+        }
+
+        .route-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 4px;
+            height: 100%;
+            background: linear-gradient(to bottom, var(--primary-color), var(--primary-dark));
+        }
+
+        .route-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 0.75rem;
+        }
+
+        .route-name {
+            font-weight: 600;
+            color: var(--dark-color);
+            font-size: 1.1rem;
+        }
+
+        .route-time {
+            font-size: 0.875rem;
+            color: var(--gray-color);
+            background-color: rgba(26, 95, 180, 0.1);
+            padding: 0.25rem 0.75rem;
+            border-radius: 20px;
+            font-weight: 500;
+        }
+
+        .route-details {
+            display: flex;
+            justify-content: space-between;
+            font-size: 0.95rem;
+            color: var(--gray-color);
+            margin-bottom: 0.75rem;
+        }
+
+        .route-distance {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            font-weight: 500;
+        }
+
+        .route-congestion {
+            padding: 0.375rem 0.875rem;
+            border-radius: 20px;
+            font-size: 0.8rem;
+            font-weight: 600;
+            display: flex;
+            align-items: center;
+            gap: 0.375rem;
+        }
+
+        .route-congestion.low {
+            background-color: rgba(38, 162, 105, 0.15);
+            color: var(--secondary-color);
+        }
+
+        .route-congestion.medium {
+            background-color: rgba(255, 120, 0, 0.15);
+            color: var(--warning-color);
+        }
+
+        .route-congestion.high {
+            background-color: rgba(224, 27, 36, 0.15);
+            color: var(--danger-color);
+        }
+
+        .route-info {
+            font-size: 0.875rem;
+            color: var(--gray-color);
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            padding-top: 0.75rem;
+            border-top: 1px solid var(--light-gray);
+        }
+
+        /* Airport Parking Grid */
+        .airport-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+            gap: 1rem;
+            margin-top: 1rem;
+        }
+
+        .parking-card {
+            background: linear-gradient(135deg, #ffffff 0%, #f8fafc 100%);
+            border-radius: 12px;
+            padding: 1.5rem;
+            text-align: center;
+            border: 1px solid var(--light-gray);
+            transition: var(--transition);
+        }
+
+        .parking-card:hover {
+            transform: translateY(-4px);
+            box-shadow: 0 8px 24px rgba(0, 0, 0, 0.1);
+        }
+
+        .parking-name {
+            font-weight: 600;
+            color: var(--dark-color);
+            margin-bottom: 0.75rem;
+            font-size: 1.1rem;
+        }
+
+        .parking-location {
+            font-size: 0.875rem;
+            color: var(--gray-color);
+            margin-bottom: 1rem;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 0.5rem;
+        }
+
+        .parking-availability {
+            font-size: 2rem;
+            font-weight: 700;
+            margin-bottom: 0.5rem;
+            display: flex;
+            align-items: baseline;
+            justify-content: center;
+            gap: 0.25rem;
+        }
+
+        .parking-availability.available {
+            color: var(--secondary-color);
+        }
+
+        .parking-availability.limited {
+            color: var(--warning-color);
+        }
+
+        .parking-availability.full {
+            color: var(--danger-color);
+        }
+
+        .parking-status {
+            font-size: 0.875rem;
+            color: var(--gray-color);
+            margin-bottom: 1rem;
+        }
+
+        .parking-progress {
+            height: 6px;
+            background-color: var(--light-gray);
+            border-radius: 3px;
+            overflow: hidden;
+            margin-bottom: 0.75rem;
+        }
+
+        .parking-progress-bar {
+            height: 100%;
+            border-radius: 3px;
+            transition: width 0.6s ease;
+        }
+
+        .parking-progress-bar.available {
+            background: linear-gradient(to right, var(--secondary-color), #1d9d6b);
+        }
+
+        .parking-progress-bar.limited {
+            background: linear-gradient(to right, var(--warning-color), #ff9500);
+        }
+
+        .parking-progress-bar.full {
+            background: linear-gradient(to right, var(--danger-color), #c41820);
+        }
+
+        /* Incident Table */
+        .incident-table-container {
+            background-color: white;
+            border-radius: 16px;
+            box-shadow: var(--card-shadow);
+            padding: 1.75rem;
+            margin-bottom: 2rem;
+            overflow: hidden;
+        }
+
+        .incident-table-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 1.5rem;
+        }
+
+        .incident-table-header h3 {
+            font-family: 'Poppins', sans-serif;
+            font-weight: 600;
+            font-size: 1.5rem;
+            color: var(--dark-color);
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+        }
+
+        .table-tools {
+            display: flex;
+            gap: 1rem;
+        }
+
+        .table-search {
+            position: relative;
+        }
+
+        .table-search input {
+            padding: 0.75rem 1rem 0.75rem 2.5rem;
+            border: 1px solid var(--light-gray);
+            border-radius: 8px;
+            font-size: 0.95rem;
+            width: 250px;
+            transition: var(--transition);
+        }
+
+        .table-search input:focus {
+            outline: none;
+            border-color: var(--primary-color);
+            box-shadow: 0 0 0 3px rgba(26, 95, 180, 0.1);
+        }
+
+        .table-search i {
+            position: absolute;
+            left: 1rem;
+            top: 50%;
+            transform: translateY(-50%);
+            color: var(--gray-color);
+        }
+
+        .incident-table-wrapper {
+            overflow-x: auto;
+            border-radius: 12px;
+            border: 1px solid var(--light-gray);
+        }
+
+        .incident-table {
+            width: 100%;
+            border-collapse: separate;
+            border-spacing: 0;
+            font-size: 0.95rem;
+            min-width: 1000px;
+        }
+
+        .incident-table th {
+            background: linear-gradient(135deg, #f8fafc 0%, #f1f5f9 100%);
+            padding: 1rem 1.25rem;
+            text-align: left;
+            font-weight: 600;
+            color: var(--dark-color);
+            border-bottom: 2px solid var(--light-gray);
+            position: sticky;
+            top: 0;
+        }
+
+        .incident-table th:first-child {
+            border-top-left-radius: 12px;
+        }
+
+        .incident-table th:last-child {
+            border-top-right-radius: 12px;
+        }
+
+        .incident-table td {
+            padding: 1rem 1.25rem;
+            border-bottom: 1px solid var(--light-gray);
+            vertical-align: middle;
+        }
+
+        .incident-table tr:hover td {
+            background-color: rgba(26, 95, 180, 0.02);
+        }
+
+        .incident-table tr:last-child td {
+            border-bottom: none;
+        }
+
+        .table-type-badge {
+            padding: 0.375rem 0.875rem;
+            border-radius: 20px;
+            font-size: 0.8rem;
+            font-weight: 600;
+            color: white;
+            display: inline-flex;
+            align-items: center;
+            gap: 0.375rem;
+            white-space: nowrap;
+        }
+
+        .table-type-badge.accident {
+            background: linear-gradient(135deg, var(--danger-color), #c41820);
+        }
+
+        .table-type-badge.closure {
+            background: linear-gradient(135deg, var(--warning-color), #e56b00);
+        }
+
+        .table-type-badge.opening {
+            background: linear-gradient(135deg, var(--secondary-color), #1d9d6b);
+        }
+
+        .table-type-badge.blockage {
+            background: linear-gradient(135deg, var(--info-color), #e0b310);
+        }
+
+        .table-status {
+            padding: 0.375rem 0.875rem;
+            border-radius: 20px;
+            font-size: 0.8rem;
+            font-weight: 600;
+            display: inline-flex;
+            align-items: center;
+            gap: 0.375rem;
+        }
+
+        .table-status.active {
+            background-color: rgba(224, 27, 36, 0.15);
+            color: var(--danger-color);
+        }
+
+        .table-status.resolved {
+            background-color: rgba(38, 162, 105, 0.15);
+            color: var(--secondary-color);
+        }
+
+        .table-actions {
+            display: flex;
+            gap: 0.5rem;
+        }
+
+        .table-btn {
+            background: none;
+            border: 1px solid var(--light-gray);
+            border-radius: 6px;
+            padding: 0.5rem 0.875rem;
+            font-size: 0.85rem;
+            color: var(--gray-color);
+            cursor: pointer;
+            transition: var(--transition);
+            display: flex;
+            align-items: center;
+            gap: 0.375rem;
+        }
+
+        .table-btn:hover {
+            background-color: var(--light-gray);
+            color: var(--dark-color);
+        }
+
+        .table-btn.view {
+            border-color: rgba(26, 95, 180, 0.3);
+            color: var(--primary-color);
+        }
+
+        .table-btn.view:hover {
+            background-color: rgba(26, 95, 180, 0.1);
+        }
+
+        /* Filter Modal */
+        .modal-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background-color: rgba(0, 0, 0, 0.5);
+            display: none;
+            justify-content: center;
+            align-items: center;
+            z-index: 2000;
+            backdrop-filter: blur(4px);
+        }
+
+        .modal-overlay.active {
+            display: flex;
+        }
+
+        .filter-modal {
+            background-color: white;
+            border-radius: 20px;
+            width: 90%;
+            max-width: 1000px;
+            max-height: 90vh;
+            overflow: hidden;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+            animation: modalSlideIn 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        @keyframes modalSlideIn {
+            from {
+                opacity: 0;
+                transform: translateY(-20px) scale(0.95);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0) scale(1);
+            }
+        }
+
+        .modal-header {
+            padding: 1.75rem 2rem;
+            border-bottom: 1px solid var(--light-gray);
+            background: linear-gradient(135deg, #f8fafc 0%, #ffffff 100%);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .modal-header h2 {
+            font-family: 'Poppins', sans-serif;
+            font-weight: 600;
+            font-size: 1.75rem;
+            color: var(--dark-color);
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+        }
+
+        .modal-close {
+            background: none;
+            border: none;
+            font-size: 1.5rem;
+            color: var(--gray-color);
+            cursor: pointer;
+            padding: 0.5rem;
+            border-radius: 8px;
+            transition: var(--transition);
+        }
+
+        .modal-close:hover {
+            background-color: var(--light-gray);
+            color: var(--dark-color);
+        }
+
+        .modal-content {
+            padding: 2rem;
+            overflow-y: auto;
+            max-height: calc(90vh - 140px);
+        }
+
+        .filter-sections {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 2rem;
+        }
+
+        .filter-section {
+            background: linear-gradient(135deg, #ffffff 0%, #f8fafc 100%);
+            border-radius: 12px;
+            padding: 1.5rem;
+            border: 1px solid var(--light-gray);
+        }
+
+        .filter-section h3 {
+            font-size: 1.125rem;
+            font-weight: 600;
+            color: var(--dark-color);
+            margin-bottom: 1.25rem;
+            padding-bottom: 0.75rem;
+            border-bottom: 2px solid var(--light-gray);
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .filter-options {
+            display: flex;
+            flex-direction: column;
+            gap: 0.875rem;
+        }
+
+        .filter-option {
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+            cursor: pointer;
+            padding: 0.75rem;
+            border-radius: 8px;
+            transition: var(--transition);
+        }
+
+        .filter-option:hover {
+            background-color: rgba(26, 95, 180, 0.05);
+        }
+
+        .filter-option input {
+            width: 20px;
+            height: 20px;
+            cursor: pointer;
+            accent-color: var(--primary-color);
+        }
+
+        .filter-marker {
+            width: 16px;
+            height: 16px;
+            border-radius: 4px;
+        }
+
+        .accident-marker {
+            background: linear-gradient(135deg, var(--danger-color), #c41820);
+        }
+
+        .closure-marker {
+            background: linear-gradient(135deg, var(--warning-color), #e56b00);
+        }
+
+        .opening-marker {
+            background: linear-gradient(135deg, var(--secondary-color), #1d9d6b);
+        }
+
+        .blockage-marker {
+            background: linear-gradient(135deg, var(--info-color), #e0b310);
+        }
+
+        .filter-text {
+            flex: 1;
+            font-size: 0.95rem;
+            font-weight: 500;
+        }
+
+        .incident-count {
+            background-color: var(--light-gray);
+            color: var(--dark-color);
+            font-size: 0.8rem;
+            padding: 0.25rem 0.625rem;
+            border-radius: 12px;
+            font-weight: 600;
+            min-width: 32px;
+            text-align: center;
+        }
+
+        .filter-actions {
+            display: flex;
+            justify-content: space-between;
+            margin-top: 1.5rem;
+            padding-top: 1.5rem;
+            border-top: 1px solid var(--light-gray);
+        }
+
+        .filter-btn {
+            padding: 0.875rem 2rem;
+            border: none;
+            border-radius: 10px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: var(--transition);
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            font-size: 0.95rem;
+        }
+
+        .filter-btn.apply {
+            background: linear-gradient(135deg, var(--primary-color) 0%, var(--primary-dark) 100%);
+            color: white;
+        }
+
+        .filter-btn.apply:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 20px rgba(26, 95, 180, 0.3);
+        }
+
+        .filter-btn.reset {
+            background-color: transparent;
+            border: 2px solid var(--light-gray);
+            color: var(--gray-color);
+        }
+
+        .filter-btn.reset:hover {
+            background-color: var(--light-gray);
+            color: var(--dark-color);
+        }
+
+        /* Refresh Controls */
+        .refresh-controls {
+            display: flex;
+            align-items: center;
+            gap: 1.5rem;
+            margin-top: 1rem;
+        }
+
+        .refresh-btn {
+            background: linear-gradient(135deg, var(--secondary-color) 0%, #1d9d6b 100%);
+            color: white;
+            border: none;
+            padding: 0.75rem 1.5rem;
+            border-radius: 10px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: var(--transition);
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .refresh-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 20px rgba(38, 162, 105, 0.3);
+        }
+
+        .refresh-info {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+        }
+
+        .toggle-switch {
+            position: relative;
+            display: inline-block;
+            width: 52px;
+            height: 28px;
+        }
+
+        .toggle-switch input {
+            opacity: 0;
+            width: 0;
+            height: 0;
+        }
+
+        .toggle-slider {
+            position: absolute;
+            cursor: pointer;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background-color: #ccc;
+            transition: .4s;
+            border-radius: 28px;
+        }
+
+        .toggle-slider:before {
+            position: absolute;
+            content: "";
+            height: 20px;
+            width: 20px;
+            left: 4px;
+            bottom: 4px;
+            background-color: white;
+            transition: .4s;
+            border-radius: 50%;
+        }
+
+        input:checked + .toggle-slider {
+            background: linear-gradient(135deg, var(--secondary-color) 0%, #1d9d6b 100%);
+        }
+
+        input:checked + .toggle-slider:before {
+            transform: translateX(24px);
+        }
+
+        /* Footer */
+        .footer {
+            background: linear-gradient(135deg, var(--dark-color) 0%, #1a202c 100%);
+            color: white;
+            padding: 2rem;
+            text-align: center;
+            margin-top: auto;
+        }
+
+        .footer-content {
+            max-width: 800px;
+            margin: 0 auto;
+        }
+
+        .footer-content p {
+            margin-bottom: 0.75rem;
+        }
+
+        .footer-note {
+            font-size: 0.95rem;
+            color: #cbd5e0;
+            line-height: 1.6;
+        }
+
+        .footer-update {
+            font-size: 0.875rem;
+            color: #a0aec0;
+            margin-top: 1rem;
+        }
+
+        .system-status {
+            color: var(--secondary-color);
+            font-weight: 600;
+        }
+
+        /* Loading Spinner */
+        .loading-spinner {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background-color: rgba(255, 255, 255, 0.9);
+            justify-content: center;
+            align-items: center;
+            z-index: 3000;
+        }
+
+        .loading-spinner.active {
+            display: flex;
+        }
+
+        .spinner {
+            width: 50px;
+            height: 50px;
+            border: 5px solid var(--light-gray);
+            border-top-color: var(--primary-color);
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+        }
+
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+
+        /* Responsive Design */
+        @media (max-width: 1024px) {
+            .dashboard-grid {
+                grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+            }
+            
+            .filter-sections {
+                grid-template-columns: 1fr;
+            }
+            
+            .modal-content {
+                padding: 1.5rem;
+            }
+        }
+
+        @media (max-width: 768px) {
+            .header {
+                padding: 1rem;
+            }
+            
+            .navbar {
+                padding: 0.75rem 1rem;
+            }
+            
+            .main-content {
+                padding: 1rem;
+            }
+            
+            .nav-links {
+                display: none;
+                position: absolute;
+                top: 100%;
+                left: 0;
+                right: 0;
+                background-color: white;
+                flex-direction: column;
+                padding: 1rem;
+                gap: 0.5rem;
+                box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+                border-radius: 0 0 12px 12px;
+                z-index: 1000;
+            }
+            
+            .nav-links.active {
+                display: flex;
+            }
+            
+            .nav-mobile-toggle {
+                display: block;
+            }
+            
+            .map-header {
+                flex-direction: column;
+                align-items: stretch;
+                gap: 1rem;
+            }
+            
+            .map-controls {
+                justify-content: flex-start;
+                flex-wrap: wrap;
+            }
+            
+            #map {
+                height: 400px;
+            }
+            
+            .dashboard-grid {
+                grid-template-columns: 1fr;
+            }
+            
+            .routes-grid {
+                grid-template-columns: 1fr;
+            }
+            
+            .airport-grid {
+                grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+            }
+            
+            .table-tools {
+                flex-direction: column;
+                align-items: stretch;
+            }
+            
+            .table-search input {
+                width: 100%;
+            }
+            
+            .filter-modal {
+                width: 95%;
+                max-height: 95vh;
+            }
+        }
+
+        @media (max-width: 480px) {
+            .logo-title {
+                font-size: 1.25rem;
+            }
+            
+            .logo-icon {
+                font-size: 2rem;
+            }
+            
+            .map-control-btn span {
+                display: none;
+            }
+            
+            .map-control-btn {
+                padding: 0.75rem;
+            }
+            
+            .stat-value {
+                font-size: 1.75rem;
+            }
+            
+            .airport-grid {
+                grid-template-columns: 1fr;
+            }
+            
+            .modal-header {
+                padding: 1.25rem;
+            }
+            
+            .modal-content {
+                padding: 1.25rem;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Loading Spinner -->
+    <div class="loading-spinner" id="loadingSpinner">
+        <div class="spinner"></div>
+    </div>
+
+    <!-- Filter Modal -->
+    <div class="modal-overlay" id="filterModal">
+        <div class="filter-modal">
+            <div class="modal-header">
+                <h2><i class="fas fa-filter"></i> Incident Filters</h2>
+                <button class="modal-close" id="closeFilterModal">
+                    <i class="fas fa-times"></i>
+                </button>
+            </div>
+            <div class="modal-content">
+                <div class="filter-sections">
+                    <!-- Region Filter -->
+                    <div class="filter-section">
+                        <h3><i class="fas fa-globe-asia"></i> Region</h3>
+                        <div class="filter-options">
+                            <label class="filter-option">
+                                <input type="radio" name="region" value="gujarat" checked>
+                                <span class="filter-text">Gujarat</span>
+                            </label>
+                            <label class="filter-option">
+                                <input type="radio" name="region" value="all">
+                                <span class="filter-text">All India</span>
+                            </label>
+                            <label class="filter-option">
+                                <input type="radio" name="region" value="north">
+                                <span class="filter-text">North India</span>
+                            </label>
+                            <label class="filter-option">
+                                <input type="radio" name="region" value="south">
+                                <span class="filter-text">South India</span>
+                            </label>
+                        </div>
+                    </div>
+
+                    <!-- Incident Type Filter -->
+                    <div class="filter-section">
+                        <h3><i class="fas fa-exclamation-triangle"></i> Incident Types</h3>
+                        <div class="filter-options">
+                            <label class="filter-option">
+                                <input type="checkbox" class="incident-filter" value="accident" checked>
+                                <span class="filter-marker accident-marker"></span>
+                                <span class="filter-text">Accident</span>
+                                <span class="incident-count" id="accidentCount">0</span>
+                            </label>
+                            <label class="filter-option">
+                                <input type="checkbox" class="incident-filter" value="closure" checked>
+                                <span class="filter-marker closure-marker"></span>
+                                <span class="filter-text">Road Closure</span>
+                                <span class="incident-count" id="closureCount">0</span>
+                            </label>
+                            <label class="filter-option">
+                                <input type="checkbox" class="incident-filter" value="opening" checked>
+                                <span class="filter-marker opening-marker"></span>
+                                <span class="filter-text">Road Opening</span>
+                                <span class="incident-count" id="openingCount">0</span>
+                            </label>
+                            <label class="filter-option">
+                                <input type="checkbox" class="incident-filter" value="blockage" checked>
+                                <span class="filter-marker blockage-marker"></span>
+                                <span class="filter-text">Traffic Blockage</span>
+                                <span class="incident-count" id="blockageCount">0</span>
+                            </label>
+                        </div>
+                    </div>
+
+                    <!-- Status Filter -->
+                    <div class="filter-section">
+                        <h3><i class="fas fa-clock"></i> Status</h3>
+                        <div class="filter-options">
+                            <label class="filter-option">
+                                <input type="checkbox" class="status-filter" value="active" checked>
+                                <span class="filter-text">Active Incidents</span>
+                            </label>
+                            <label class="filter-option">
+                                <input type="checkbox" class="status-filter" value="resolved">
+                                <span class="filter-text">Resolved Incidents</span>
+                            </label>
+                        </div>
+                    </div>
+
+                    <!-- Severity Filter -->
+                    <div class="filter-section">
+                        <h3><i class="fas fa-chart-line"></i> Severity Level</h3>
+                        <div class="filter-options">
+                            <label class="filter-option">
+                                <input type="checkbox" class="severity-filter" value="high" checked>
+                                <span class="filter-text">High Severity</span>
+                                <span class="incident-count" id="highSeverityCount">0</span>
+                            </label>
+                            <label class="filter-option">
+                                <input type="checkbox" class="severity-filter" value="medium" checked>
+                                <span class="filter-text">Medium Severity</span>
+                                <span class="incident-count" id="mediumSeverityCount">0</span>
+                            </label>
+                            <label class="filter-option">
+                                <input type="checkbox" class="severity-filter" value="low" checked>
+                                <span class="filter-text">Low Severity</span>
+                                <span class="incident-count" id="lowSeverityCount">0</span>
+                            </label>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="filter-actions">
+                    <button class="filter-btn reset" id="resetFilters">
+                        <i class="fas fa-redo"></i> Reset All Filters
+                    </button>
+                    <button class="filter-btn apply" id="applyFilters">
+                        <i class="fas fa-check"></i> Apply Filters
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Header Section -->
+    <header class="header">
+        <div class="header-container">
+            <div class="logo-container">
+                <i class="fas fa-traffic-light logo-icon"></i>
+                <div>
+                    <h1 class="logo-title">IRIM – Live Road Incidents</h1>
+                    <p class="logo-subtitle">Integrated Roadway Incident Management System</p>
+                </div>
+            </div>
+            <div class="header-controls">
+                <div class="status-container">
+                    <span class="status-badge">
+                        <span class="status-indicator"></span>
+                        Live Updates Active
+                    </span>
+                    <div class="last-updated" id="lastUpdated">Last updated: Just now</div>
+                </div>
+                <button class="nav-btn primary" id="openFilterModal">
+                    <i class="fas fa-filter"></i> Filter Incidents
+                </button>
+                <button class="nav-btn primary" id="openFilterModal">
+                    <a href="index.html"> logout</a>
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- Navigation Bar -->
+    <nav class="navbar">
+        <div class="nav-container">
+            <div class="nav-links" id="navLinks">
+                <a href="#" class="nav-link active" data-view="map">
+                    <i class="fas fa-map-marked-alt"></i> Live Map
+                </a>
+                <a href="#" class="nav-link" data-view="dashboard">
+                    <i class="fas fa-tachometer-alt"></i> Dashboard
+                </a>
+                <a href="#" class="nav-link" data-view="incidents">
+                    <i class="fas fa-list-ul"></i> Incidents Table
+                </a>
+                <a href="#" class="nav-link" data-view="routes">
+                    <i class="fas fa-route"></i> Popular Routes
+                </a>
+                <a href="#" class="nav-link" data-view="airports">
+                    <i class="fas fa-plane-departure"></i> Airport Parking
+                </a>
+                <a href="#" class="nav-link" data-view="history">
+                    <i class="fas fa-history"></i> Previous Events
+                </a>
+            </div>
+            <div class="nav-actions">
+                <button class="nav-btn" id="refreshNow">
+                    <i class="fas fa-sync-alt"></i> Refresh
+                </button>
+                <button class="nav-btn" id="toggleAutoRefresh">
+                    <i class="fas fa-robot"></i> Auto-refresh: <span id="refreshStatus">ON</span>
+                </button>
+                <button class="nav-mobile-toggle" id="navMobileToggle">
+                    <i class="fas fa-bars"></i>
+                </button>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Main Content Area -->
+    <main class="main-content" id="mainContent">
+        <!-- Map View -->
+        <div class="map-view active-view view-content">
+            <div class="content-header">
+                <h1><i class="fas fa-map-marked-alt"></i> Live Traffic Map</h1>
+                <p class="content-subtitle">Real-time incident monitoring across Gujarat region</p>
+            </div>
+
+            <div class="map-container">
+                <div class="map-header">
+                    <h2><i class="fas fa-map-pin"></i> Gujarat Traffic Overview</h2>
+                    <div class="map-controls">
+                        <button class="map-control-btn" id="zoomIn">
+                            <i class="fas fa-search-plus"></i> Zoom In
+                        </button>
+                        <button class="map-control-btn" id="zoomOut">
+                            <i class="fas fa-search-minus"></i> Zoom Out
+                        </button>
+                        <button class="map-control-btn primary" id="locateGujarat">
+                            <i class="fas fa-crosshairs"></i> Center Gujarat
+                        </button>
+                        <button class="map-control-btn" id="showAllMarkers">
+                            <i class="fas fa-layer-group"></i> Show All
+                        </button>
+                    </div>
+                </div>
+                <div id="map"></div>
+            </div>
+
+            <!-- Incident Statistics -->
+            <div class="dashboard-grid">
+                <div class="dashboard-card">
+                    <div class="dashboard-card-header">
+                        <h3><i class="fas fa-chart-bar"></i> Incident Statistics</h3>
+                        <span class="card-badge">Live</span>
+                    </div>
+                    <div class="stats-grid">
+                        <div class="stat-item">
+                            <div class="stat-value" id="totalIncidents">0</div>
+                            <div class="stat-label">Total Incidents</div>
+                        </div>
+                        <div class="stat-item">
+                            <div class="stat-value" id="activeIncidents">0</div>
+                            <div class="stat-label">Active Now</div>
+                        </div>
+                        <div class="stat-item">
+                            <div class="stat-value" id="resolvedIncidents">0</div>
+                            <div class="stat-label">Resolved</div>
+                        </div>
+                        <div class="stat-item">
+                            <div class="stat-value" id="highSeverity">0</div>
+                            <div class="stat-label">High Severity</div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="dashboard-card">
+                    <div class="dashboard-card-header">
+                        <h3><i class="fas fa-traffic-light"></i> Traffic Status</h3>
+                        <span class="card-badge">Updated</span>
+                    </div>
+                    <div class="refresh-controls">
+                        <button class="refresh-btn" id="refreshData">
+                            <i class="fas fa-sync-alt"></i> Refresh Data
+                        </button>
+                        <div class="refresh-info">
+                            <span>Auto-refresh</span>
+                            <label class="toggle-switch">
+                                <input type="checkbox" id="autoRefreshToggle" checked>
+                                <span class="toggle-slider"></span>
+                            </label>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Dashboard View -->
+        <div class="dashboard-view view-content">
+            <div class="content-header">
+                <h1><i class="fas fa-tachometer-alt"></i> Dashboard Overview</h1>
+                <p class="content-subtitle">Comprehensive traffic and incident analytics</p>
+            </div>
+
+            <!-- Quick Stats -->
+            <div class="dashboard-grid">
+                <div class="dashboard-card">
+                    <div class="dashboard-card-header">
+                        <h3><i class="fas fa-chart-pie"></i> Incident Distribution</h3>
+                        <span class="card-badge">Today</span>
+                    </div>
+                    <div class="stats-grid">
+                        <div class="stat-item">
+                            <div class="stat-value" id="dashboardAccidents">0</div>
+                            <div class="stat-label">Accidents</div>
+                        </div>
+                        <div class="stat-item">
+                            <div class="stat-value" id="dashboardClosures">0</div>
+                            <div class="stat-label">Closures</div>
+                        </div>
+                        <div class="stat-item">
+                            <div class="stat-value" id="dashboardOpenings">0</div>
+                            <div class="stat-label">Openings</div>
+                        </div>
+                        <div class="stat-item">
+                            <div class="stat-value" id="dashboardBlockages">0</div>
+                            <div class="stat-label">Blockages</div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="dashboard-card">
+                    <div class="dashboard-card-header">
+                        <h3><i class="fas fa-clock"></i> Response Metrics</h3>
+                        <span class="card-badge">Average</span>
+                    </div>
+                    <div class="stats-grid">
+                        <div class="stat-item">
+                            <div class="stat-value" id="responseTime">0m</div>
+                            <div class="stat-label">Response Time</div>
+                        </div>
+                        <div class="stat-item">
+                            <div class="stat-value" id="clearanceTime">0h</div>
+                            <div class="stat-label">Clearance Time</div>
+                        </div>
+                        <div class="stat-item">
+                            <div class="stat-value" id="activeTeams">0</div>
+                            <div class="stat-label">Active Teams</div>
+                        </div>
+                        <div class="stat-item">
+                            <div class="stat-value" id="resolvedToday">0</div>
+                            <div class="stat-label">Resolved Today</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Popular Routes -->
+            <div class="dashboard-card" style="margin-bottom: 2rem;">
+                <div class="dashboard-card-header">
+                    <h3><i class="fas fa-route"></i> Popular Routes</h3>
+                    <span class="card-badge">Live Traffic</span>
+                </div>
+                <div class="routes-grid" id="popularRoutes">
+                    <!-- Routes will be populated by JavaScript -->
+                </div>
+            </div>
+
+            <!-- Airport Parking -->
+            <div class="dashboard-card">
+                <div class="dashboard-card-header">
+                    <h3><i class="fas fa-plane-departure"></i> Airport Parking Status</h3>
+                    <span class="card-badge">Live Availability</span>
+                </div>
+                <div class="airport-grid" id="airportParking">
+                    <!-- Parking info will be populated by JavaScript -->
+                </div>
+            </div>
+        </div>
+
+        <!-- Incidents Table View -->
+        <div class="incidents-view view-content">
+            <div class="content-header">
+                <h1><i class="fas fa-list-ul"></i> All Incidents</h1>
+                <p class="content-subtitle">Detailed view of all reported incidents</p>
+            </div>
+
+            <div class="incident-table-container">
+                <div class="incident-table-header">
+                    <h3><i class="fas fa-table"></i> Incident Log</h3>
+                    <div class="table-tools">
+                        <div class="table-search">
+                            <i class="fas fa-search"></i>
+                            <input type="text" id="tableSearch" placeholder="Search incidents...">
+                        </div>
+                        <button class="nav-btn" id="exportData">
+                            <i class="fas fa-download"></i> Export
+                        </button>
+                    </div>
+                </div>
+                <div class="incident-table-wrapper">
+                    <table class="incident-table" id="incidentTable">
+                        <thead>
+                            <tr>
+                                <th>Type</th>
+                                <th>Location</th>
+                                <th>Description</th>
+                                <th>Severity</th>
+                                <th>Status</th>
+                                <th>Reported</th>
+                                <th>Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <!-- Table rows will be populated by JavaScript -->
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+
+        <!-- Popular Routes View -->
+        <div class="routes-view view-content">
+            <div class="content-header">
+                <h1><i class="fas fa-route"></i> Popular Routes</h1>
+                <p class="content-subtitle">Most traveled routes with current traffic conditions</p>
+            </div>
+
+            <div class="dashboard-grid">
+                <div class="dashboard-card">
+                    <div class="dashboard-card-header">
+                        <h3><i class="fas fa-map-signs"></i> Route Analytics</h3>
+                        <span class="card-badge">Real-time</span>
+                    </div>
+                    <div class="stats-grid">
+                        <div class="stat-item">
+                            <div class="stat-value" id="totalRoutes">6</div>
+                            <div class="stat-label">Total Routes</div>
+                        </div>
+                        <div class="stat-item">
+                            <div class="stat-value" id="avgTravelTime">2.3h</div>
+                            <div class="stat-label">Avg Travel Time</div>
+                        </div>
+                        <div class="stat-item">
+                            <div class="stat-value" id="highCongestion">2</div>
+                            <div class="stat-label">High Congestion</div>
+                        </div>
+                        <div class="stat-item">
+                            <div class="stat-value" id="alternativeRoutes">12</div>
+                            <div class="stat-label">Alternatives</div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="dashboard-card">
+                    <div class="dashboard-card-header">
+                        <h3><i class="fas fa-clock"></i> Peak Hours</h3>
+                        <span class="card-badge">Today</span>
+                    </div>
+                    <div class="routes-grid">
+                        <div class="route-card">
+                            <div class="route-header">
+                                <div class="route-name">Morning Peak</div>
+                                <div class="route-time">8-10 AM</div>
+                            </div>
+                            <div class="route-details">
+                                <div class="route-distance">
+                                    <i class="fas fa-car"></i> High Traffic
+                                </div>
+                                <span class="route-congestion high">
+                                    <i class="fas fa-exclamation-triangle"></i> HIGH
+                                </span>
+                            </div>
+                            <div class="route-info">
+                                <i class="fas fa-info-circle"></i> Major routes experience 40% delay
+                            </div>
+                        </div>
+                        <div class="route-card">
+                            <div class="route-header">
+                                <div class="route-name">Evening Peak</div>
+                                <div class="route-time">6-8 PM</div>
+                            </div>
+                            <div class="route-details">
+                                <div class="route-distance">
+                                    <i class="fas fa-car"></i> Moderate Traffic
+                                </div>
+                                <span class="route-congestion medium">
+                                    <i class="fas fa-exclamation-circle"></i> MEDIUM
+                                </span>
+                            </div>
+                            <div class="route-info">
+                                <i class="fas fa-info-circle"></i> 25% longer travel times
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="dashboard-card">
+                <div class="dashboard-card-header">
+                    <h3><i class="fas fa-route"></i> All Popular Routes</h3>
+                    <span class="card-badge">Updated today</span>
+                </div>
+                <div class="routes-grid" id="allRoutes">
+                    <!-- All routes will be populated by JavaScript -->
+                </div>
+            </div>
+        </div>
+
+        <!-- Airport Parking View -->
+        <div class="airports-view view-content">
+            <div class="content-header">
+                <h1><i class="fas fa-plane-departure"></i> Airport Parking</h1>
+                <p class="content-subtitle">Real-time parking availability at major airports</p>
+            </div>
+
+            <div class="dashboard-grid">
+                <div class="dashboard-card">
+                    <div class="dashboard-card-header">
+                        <h3><i class="fas fa-chart-bar"></i> Parking Analytics</h3>
+                        <span class="card-badge">Overall</span>
+                    </div>
+                    <div class="stats-grid">
+                        <div class="stat-item">
+                            <div class="stat-value" id="totalAirports">6</div>
+                            <div class="stat-label">Airports</div>
+                        </div>
+                        <div class="stat-item">
+                            <div class="stat-value" id="totalSpaces">530</div>
+                            <div class="stat-label">Total Spaces</div>
+                        </div>
+                        <div class="stat-item">
+                            <div class="stat-value" id="availableSpaces">143</div>
+                            <div class="stat-label">Available</div>
+                        </div>
+                        <div class="stat-item">
+                            <div class="stat-value" id="occupancyRate">73%</div>
+                            <div class="stat-label">Occupancy</div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="dashboard-card">
+                    <div class="dashboard-card-header">
+                        <h3><i class="fas fa-bell"></i> Parking Alerts</h3>
+                        <span class="card-badge">Active</span>
+                    </div>
+                    <div class="routes-grid">
+                        <div class="route-card">
+                            <div class="route-header">
+                                <div class="route-name">Rajkot Airport</div>
+                                <div class="route-time">Full</div>
+                            </div>
+                            <div class="route-details">
+                                <div class="route-distance">
+                                    <i class="fas fa-car"></i> 5/60 available
+                                </div>
+                                <span class="route-congestion high">
+                                    <i class="fas fa-exclamation-triangle"></i> CRITICAL
+                                </span>
+                            </div>
+                            <div class="route-info">
+                                <i class="fas fa-info-circle"></i> Consider off-site parking
+                            </div>
+                        </div>
+                        <div class="route-card">
+                            <div class="route-header">
+                                <div class="route-name">Vadodara Airport</div>
+                                <div class="route-time">Limited</div>
+                            </div>
+                            <div class="route-details">
+                                <div class="route-distance">
+                                    <i class="fas fa-car"></i> 12/80 available
+                                </div>
+                                <span class="route-congestion medium">
+                                    <i class="fas fa-exclamation-circle"></i> LIMITED
+                                </span>
+                            </div>
+                            <div class="route-info">
+                                <i class="fas fa-info-circle"></i> Arrive early for parking
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="dashboard-card">
+                <div class="dashboard-card-header">
+                    <h3><i class="fas fa-plane"></i> All Airport Parking</h3>
+                    <span class="card-badge">Live Status</span>
+                </div>
+                <div class="airport-grid" id="allAirportParking">
+                    <!-- All airport parking will be populated by JavaScript -->
+                </div>
+            </div>
+        </div>
+
+        <!-- Previous Events View -->
+        <div class="history-view view-content">
+            <div class="content-header">
+                <h1><i class="fas fa-history"></i> Previous Events</h1>
+                <p class="content-subtitle">Historical incident data from last 7 days</p>
+            </div>
+
+            <div class="incident-table-container">
+                <div class="incident-table-header">
+                    <h3><i class="fas fa-calendar-alt"></i> Incident History (Last 7 Days)</h3>
+                    <div class="table-tools">
+                        <div class="table-search">
+                            <i class="fas fa-search"></i>
+                            <input type="text" id="historySearch" placeholder="Search history...">
+                        </div>
+                        <button class="nav-btn" id="clearHistory">
+                            <i class="fas fa-trash"></i> Clear Filter
+                        </button>
+                    </div>
+                </div>
+                <div class="incident-table-wrapper">
+                    <table class="incident-table" id="historyTable">
+                        <thead>
+                            <tr>
+                                <th>Type</th>
+                                <th>Location</th>
+                                <th>Description</th>
+                                <th>Severity</th>
+                                <th>Status</th>
+                                <th>Reported</th>
+                                <th>Resolved</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <!-- History rows will be populated by JavaScript -->
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <!-- Footer -->
+    <footer class="footer">
+        <div class="footer-content">
+            <p><strong>IRIM – Integrated Roadway Incident Management System</strong></p>
+            <p class="footer-note">Real-time roadway incident monitoring for public safety | Focus: Gujarat Region</p>
+            <p class="footer-update">
+                Data updates automatically every 15 seconds | 
+                System Status: <span class="system-status">Operational</span> | 
+                Last Updated: <span id="footerUpdated">Just now</span>
+            </p>
+        </div>
+    </footer>
+
+    <!-- Scripts -->
+    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"
+            integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo="
+            crossorigin=""></script>
+    <script>
+        // Enhanced IRIM System with Professional Modal Interface
+
+        // Complete mock incident data with more than 30 events focused on Gujarat
+        const mockIncidents = [
+            // Gujarat Region Events (First 6)
+            {
+                id: 1,
+                type: "accident",
+                latitude: 23.2156,
+                longitude: 72.6369,
+                description: "Multi-vehicle collision on SG Highway. 3 cars involved, traffic backed up for 2km.",
+                location: "SG Highway, Ahmedabad",
+                timestamp: "2026-02-07T14:30:00",
+                status: "active",
+                severity: "high",
+                region: "gujarat",
+                affectedVehicles: 3,
+                responseTeams: 2,
+                estimatedClearance: "1-2 hours"
+            },
+            {
+                id: 2,
+                type: "closure",
+                latitude: 23.0225,
+                longitude: 72.5714,
+                description: "Road closure for metro construction. Detour via Ashram Road.",
+                location: "CG Road, Ahmedabad",
+                timestamp: "2026-02-07T10:00:00",
+                status: "active",
+                severity: "medium",
+                region: "gujarat",
+                affectedVehicles: 0,
+                responseTeams: 1,
+                estimatedClearance: "6 hours"
+            },
+            {
+                id: 3,
+                type: "opening",
+                latitude: 22.3039,
+                longitude: 70.8022,
+                description: "New flyover opened to ease traffic congestion.",
+                location: "Ring Road, Rajkot",
+                timestamp: "2026-02-07T09:00:00",
+                status: "active",
+                severity: "low",
+                region: "gujarat",
+                affectedVehicles: 0,
+                responseTeams: 0,
+                estimatedClearance: "N/A"
+            },
+            {
+                id: 4,
+                type: "blockage",
+                latitude: 22.3072,
+                longitude: 73.1812,
+                description: "Truck breakdown blocking one lane on Vadodara highway.",
+                location: "NH-48, Vadodara",
+                timestamp: "2026-02-07T12:45:00",
+                status: "active",
+                severity: "medium",
+                region: "gujarat",
+                affectedVehicles: 1,
+                responseTeams: 1,
+                estimatedClearance: "45 minutes"
+            },
+            {
+                id: 5,
+                type: "accident",
+                latitude: 21.1702,
+                longitude: 72.8311,
+                description: "Two-wheeler accident near airport road. Ambulance dispatched.",
+                location: "Airport Road, Surat",
+                timestamp: "2026-02-07T11:30:00",
+                status: "active",
+                severity: "high",
+                region: "gujarat",
+                affectedVehicles: 1,
+                responseTeams: 2,
+                estimatedClearance: "1 hour"
+            },
+            {
+                id: 6,
+                type: "closure",
+                latitude: 23.8500,
+                longitude: 72.1296,
+                description: "Bridge maintenance work. Heavy vehicles diverted.",
+                location: "Sabarmati Bridge, Gandhinagar",
+                timestamp: "2026-02-07T08:00:00",
+                status: "resolved",
+                severity: "medium",
+                region: "gujarat",
+                affectedVehicles: 0,
+                responseTeams: 1,
+                estimatedClearance: "Completed"
+            },
+            // Add 30 more incidents
+            {
+                id: 7,
+                type: "accident",
+                latitude: 22.4707,
+                longitude: 70.0577,
+                description: "Car overturned on highway due to high speed.",
+                location: "Jamnagar Highway",
+                timestamp: "2026-02-07T13:20:00",
+                status: "active",
+                severity: "high",
+                region: "gujarat",
+                affectedVehicles: 1,
+                responseTeams: 2,
+                estimatedClearance: "2 hours"
+            },
+            {
+                id: 8,
+                type: "blockage",
+                latitude: 21.7645,
+                longitude: 72.1519,
+                description: "Construction material spill on road causing blockage.",
+                location: "Bhavnagar Main Road",
+                timestamp: "2026-02-07T10:45:00",
+                status: "active",
+                severity: "medium",
+                region: "gujarat",
+                affectedVehicles: 0,
+                responseTeams: 1,
+                estimatedClearance: "1.5 hours"
+            },
+            {
+                id: 9,
+                type: "opening",
+                latitude: 23.1833,
+                longitude: 72.6333,
+                description: "New bus lane operational to improve public transport.",
+                location: "CTM Circle, Ahmedabad",
+                timestamp: "2026-02-07T07:00:00",
+                status: "active",
+                severity: "low",
+                region: "gujarat",
+                affectedVehicles: 0,
+                responseTeams: 0,
+                estimatedClearance: "N/A"
+            },
+            {
+                id: 10,
+                type: "closure",
+                latitude: 22.3000,
+                longitude: 73.2000,
+                description: "Water pipeline repair work. Road partially closed.",
+                location: "Fatehgunj, Vadodara",
+                timestamp: "2026-02-07T09:30:00",
+                status: "active",
+                severity: "low",
+                region: "gujarat",
+                affectedVehicles: 0,
+                responseTeams: 1,
+                estimatedClearance: "3 hours"
+            },
+            // North India Incidents
+            {
+                id: 11,
+                type: "accident",
+                latitude: 28.6139,
+                longitude: 77.2090,
+                description: "Multi-car pileup on Delhi expressway during fog.",
+                location: "Delhi-Gurgaon Expressway",
+                timestamp: "2026-02-07T08:15:00",
+                status: "active",
+                severity: "high",
+                region: "north",
+                affectedVehicles: 5,
+                responseTeams: 3,
+                estimatedClearance: "3 hours"
+            },
+            {
+                id: 12,
+                type: "blockage",
+                latitude: 26.8467,
+                longitude: 80.9462,
+                description: "Protest march blocking major intersections.",
+                location: "Hazratganj, Lucknow",
+                timestamp: "2026-02-07T11:00:00",
+                status: "active",
+                severity: "high",
+                region: "north",
+                affectedVehicles: 0,
+                responseTeams: 2,
+                estimatedClearance: "2 hours"
+            },
+            {
+                id: 13,
+                type: "closure",
+                latitude: 30.7333,
+                longitude: 76.7794,
+                description: "Road closed for Republic Day parade rehearsal.",
+                location: "Sector 17, Chandigarh",
+                timestamp: "2026-02-07T06:00:00",
+                status: "active",
+                severity: "medium",
+                region: "north",
+                affectedVehicles: 0,
+                responseTeams: 1,
+                estimatedClearance: "4 hours"
+            },
+            {
+                id: 14,
+                type: "opening",
+                latitude: 32.7266,
+                longitude: 74.8570,
+                description: "New tunnel opened to reduce travel time.",
+                location: "Jammu-Srinagar Highway",
+                timestamp: "2026-02-07T10:00:00",
+                status: "active",
+                severity: "low",
+                region: "north",
+                affectedVehicles: 0,
+                responseTeams: 0,
+                estimatedClearance: "N/A"
+            },
+            {
+                id: 15,
+                type: "accident",
+                latitude: 31.1048,
+                longitude: 77.1734,
+                description: "Bus skidded off mountain road. Rescue operations ongoing.",
+                location: "Shimla-Kalka Road",
+                timestamp: "2026-02-07T07:30:00",
+                status: "active",
+                severity: "high",
+                region: "north",
+                affectedVehicles: 1,
+                responseTeams: 4,
+                estimatedClearance: "6 hours"
+            },
+            // South India Incidents
+            {
+                id: 16,
+                type: "closure",
+                latitude: 13.0827,
+                longitude: 80.2707,
+                description: "Metro construction causing road diversion.",
+                location: "Anna Salai, Chennai",
+                timestamp: "2026-02-07T09:00:00",
+                status: "active",
+                severity: "medium",
+                region: "south",
+                affectedVehicles: 0,
+                responseTeams: 1,
+                estimatedClearance: "8 hours"
+            },
+            {
+                id: 17,
+                type: "accident",
+                latitude: 12.9716,
+                longitude: 77.5946,
+                description: "Container truck collision with car on outer ring road.",
+                location: "Outer Ring Road, Bangalore",
+                timestamp: "2026-02-07T14:00:00",
+                status: "active",
+                severity: "high",
+                region: "south",
+                affectedVehicles: 2,
+                responseTeams: 2,
+                estimatedClearance: "2.5 hours"
+            },
+            {
+                id: 18,
+                type: "blockage",
+                latitude: 17.3850,
+                longitude: 78.4867,
+                description: "Political rally causing traffic jam in city center.",
+                location: "Himayatnagar, Hyderabad",
+                timestamp: "2026-02-07T12:00:00",
+                status: "active",
+                severity: "high",
+                region: "south",
+                affectedVehicles: 0,
+                responseTeams: 1,
+                estimatedClearance: "3 hours"
+            },
+            {
+                id: 19,
+                type: "opening",
+                latitude: 8.5241,
+                longitude: 76.9366,
+                description: "New coastal highway section opened for traffic.",
+                location: "Kovalam Bypass, Thiruvananthapuram",
+                timestamp: "2026-02-07T11:00:00",
+                status: "active",
+                severity: "low",
+                region: "south",
+                affectedVehicles: 0,
+                responseTeams: 0,
+                estimatedClearance: "N/A"
+            },
+            {
+                id: 20,
+                type: "accident",
+                latitude: 11.0168,
+                longitude: 76.9558,
+                description: "Multiple vehicles involved in chain collision.",
+                location: "Coimbatore Bypass",
+                timestamp: "2026-02-07T13:45:00",
+                status: "active",
+                severity: "high",
+                region: "south",
+                affectedVehicles: 4,
+                responseTeams: 3,
+                estimatedClearance: "3 hours"
+            },
+            // More Gujarat incidents
+            {
+                id: 21,
+                type: "blockage",
+                latitude: 22.3186,
+                longitude: 70.8014,
+                description: "Farmers' protest blocking highway entrance.",
+                location: "Rajkot-Junagadh Highway",
+                timestamp: "2026-02-07T10:30:00",
+                status: "active",
+                severity: "medium",
+                region: "gujarat",
+                affectedVehicles: 0,
+                responseTeams: 1,
+                estimatedClearance: "2 hours"
+            },
+            {
+                id: 22,
+                type: "accident",
+                latitude: 23.2419,
+                longitude: 69.6663,
+                description: "Tourist bus accident on Kutch highway.",
+                location: "Bhuj-Mandvi Road",
+                timestamp: "2026-02-07T09:15:00",
+                status: "resolved",
+                severity: "high",
+                region: "gujarat",
+                affectedVehicles: 1,
+                responseTeams: 3,
+                estimatedClearance: "Completed"
+            },
+            {
+                id: 23,
+                type: "closure",
+                latitude: 21.6422,
+                longitude: 69.6093,
+                description: "Cyclonic weather causing road closures.",
+                location: "Coastal Highway, Porbandar",
+                timestamp: "2026-02-07T07:00:00",
+                status: "active",
+                severity: "medium",
+                region: "gujarat",
+                affectedVehicles: 0,
+                responseTeams: 1,
+                estimatedClearance: "5 hours"
+            },
+            {
+                id: 24,
+                type: "opening",
+                latitude: 22.5697,
+                longitude: 72.9242,
+                description: "Smart traffic signals activated at major junction.",
+                location: "Anand Crossroads",
+                timestamp: "2026-02-07T08:30:00",
+                status: "active",
+                severity: "low",
+                region: "gujarat",
+                affectedVehicles: 0,
+                responseTeams: 0,
+                estimatedClearance: "N/A"
+            },
+            {
+                id: 25,
+                type: "blockage",
+                latitude: 20.9517,
+                longitude: 70.4105,
+                description: "Oil spill from tanker causing road blockage.",
+                location: "Veraval Highway",
+                timestamp: "2026-02-07T12:00:00",
+                status: "active",
+                severity: "high",
+                region: "gujarat",
+                affectedVehicles: 1,
+                responseTeams: 2,
+                estimatedClearance: "4 hours"
+            },
+            // Additional incidents to reach 35
+            {
+                id: 26,
+                type: "accident",
+                latitude: 23.5870,
+                longitude: 72.3696,
+                description: "Car fell into ditch on rural road.",
+                location: "Mehsana-Patan Road",
+                timestamp: "2026-02-07T11:45:00",
+                status: "active",
+                severity: "medium",
+                region: "gujarat",
+                affectedVehicles: 1,
+                responseTeams: 2,
+                estimatedClearance: "1.5 hours"
+            },
+            {
+                id: 27,
+                type: "closure",
+                latitude: 22.4232,
+                longitude: 70.4523,
+                description: "Bridge inspection work, one lane closed.",
+                location: "Junagadh-Dwarka Highway",
+                timestamp: "2026-02-07T09:00:00",
+                status: "active",
+                severity: "low",
+                region: "gujarat",
+                affectedVehicles: 0,
+                responseTeams: 1,
+                estimatedClearance: "2 hours"
+            },
+            {
+                id: 28,
+                type: "blockage",
+                latitude: 23.1470,
+                longitude: 72.2750,
+                description: "Tree fell on road during storm.",
+                location: "Gandhinagar-Kalol Road",
+                timestamp: "2026-02-07T14:30:00",
+                status: "active",
+                severity: "medium",
+                region: "gujarat",
+                affectedVehicles: 0,
+                responseTeams: 1,
+                estimatedClearance: "1 hour"
+            },
+            {
+                id: 29,
+                type: "accident",
+                latitude: 22.1135,
+                longitude: 70.7705,
+                description: "Motorcycle accident near school zone.",
+                location: "Jamnagar City Center",
+                timestamp: "2026-02-07T13:00:00",
+                status: "resolved",
+                severity: "medium",
+                region: "gujarat",
+                affectedVehicles: 1,
+                responseTeams: 2,
+                estimatedClearance: "Completed"
+            },
+            {
+                id: 30,
+                type: "opening",
+                latitude: 21.7645,
+                longitude: 72.1519,
+                description: "New parking complex opened near railway station.",
+                location: "Bhavnagar Station Road",
+                timestamp: "2026-02-07T10:00:00",
+                status: "active",
+                severity: "low",
+                region: "gujarat",
+                affectedVehicles: 0,
+                responseTeams: 0,
+                estimatedClearance: "N/A"
+            },
+            {
+                id: 31,
+                type: "blockage",
+                latitude: 23.8500,
+                longitude: 72.1296,
+                description: "Cattle blocking highway in rural area.",
+                location: "Gandhinagar-Ahmedabad Highway",
+                timestamp: "2026-02-07T08:45:00",
+                status: "active",
+                severity: "low",
+                region: "gujarat",
+                affectedVehicles: 0,
+                responseTeams: 1,
+                estimatedClearance: "30 minutes"
+            },
+            {
+                id: 32,
+                type: "accident",
+                latitude: 22.4707,
+                longitude: 70.0577,
+                description: "Truck overturned carrying construction material.",
+                location: "Rajkot-Jamnagar Highway",
+                timestamp: "2026-02-07T12:30:00",
+                status: "active",
+                severity: "high",
+                region: "gujarat",
+                affectedVehicles: 1,
+                responseTeams: 3,
+                estimatedClearance: "3 hours"
+            },
+            {
+                id: 33,
+                type: "closure",
+                latitude: 21.1702,
+                longitude: 72.8311,
+                description: "Road closed for cultural festival preparations.",
+                location: "Surat City Center",
+                timestamp: "2026-02-07T18:00:00",
+                status: "active",
+                severity: "medium",
+                region: "gujarat",
+                affectedVehicles: 0,
+                responseTeams: 1,
+                estimatedClearance: "6 hours"
+            },
+            {
+                id: 34,
+                type: "blockage",
+                latitude: 22.3000,
+                longitude: 73.2000,
+                description: "Waterlogging after heavy rains blocking underpass.",
+                location: "Vadodara Race Course Circle",
+                timestamp: "2026-02-07T15:00:00",
+                status: "active",
+                severity: "medium",
+                region: "gujarat",
+                affectedVehicles: 0,
+                responseTeams: 2,
+                estimatedClearance: "2 hours"
+            },
+            {
+                id: 35,
+                type: "accident",
+                latitude: 23.2156,
+                longitude: 72.6369,
+                description: "Minor collision at traffic signal during peak hours.",
+                location: "Prahlad Nagar, Ahmedabad",
+                timestamp: "2026-02-07T17:30:00",
+                status: "active",
+                severity: "low",
+                region: "gujarat",
+                affectedVehicles: 2,
+                responseTeams: 1,
+                estimatedClearance: "45 minutes"
+            }
+        ];
+
+        // Popular routes data
+        const popularRoutes = [
+            {
+                id: 1,
+                name: "Ahmedabad to Gandhinagar",
+                distance: "25 km",
+                time: "45-60 min",
+                congestion: "medium",
+                alternative: "Via SG Highway"
+            },
+            {
+                id: 2,
+                name: "Vadodara to Surat",
+                distance: "160 km",
+                time: "2.5-3 hours",
+                congestion: "low",
+                alternative: "NH-48"
+            },
+            {
+                id: 3,
+                name: "Rajkot to Jamnagar",
+                distance: "90 km",
+                time: "1.5-2 hours",
+                congestion: "medium",
+                alternative: "Via Gondal Road"
+            },
+            {
+                id: 4,
+                name: "Ahmedabad to Vadodara",
+                distance: "110 km",
+                time: "1.5-2 hours",
+                congestion: "high",
+                alternative: "Expressway"
+            },
+            {
+                id: 5,
+                name: "Surat to Mumbai",
+                distance: "280 km",
+                time: "4-5 hours",
+                congestion: "medium",
+                alternative: "NH-48"
+            },
+            {
+                id: 6,
+                name: "Gandhinagar to Mehsana",
+                distance: "70 km",
+                time: "1-1.5 hours",
+                congestion: "low",
+                alternative: "State Highway"
+            }
+        ];
+
+        // Airport parking data
+        const airportParking = [
+            {
+                id: 1,
+                name: "Sardar Vallabhbhai Patel Airport",
+                location: "Ahmedabad",
+                available: 45,
+                total: 200,
+                status: "available"
+            },
+            {
+                id: 2,
+                name: "Vadodara Airport",
+                location: "Vadodara",
+                available: 12,
+                total: 80,
+                status: "limited"
+            },
+            {
+                id: 3,
+                name: "Surat Airport",
+                location: "Surat",
+                available: 28,
+                total: 100,
+                status: "available"
+            },
+            {
+                id: 4,
+                name: "Rajkot Airport",
+                location: "Rajkot",
+                available: 5,
+                total: 60,
+                status: "full"
+            },
+            {
+                id: 5,
+                name: "Bhuj Airport",
+                location: "Bhuj",
+                available: 35,
+                total: 50,
+                status: "available"
+            },
+            {
+                id: 6,
+                name: "Jamnagar Airport",
+                location: "Jamnagar",
+                available: 18,
+                total: 40,
+                status: "limited"
+            }
+        ];
+
+        // Global variables
+        let map;
+        let incidentMarkers = [];
+        let currentView = "map";
+        let activeFilters = {
+            region: "gujarat",
+            accident: true,
+            closure: true,
+            opening: true,
+            blockage: true,
+            active: true,
+            resolved: false,
+            high: true,
+            medium: true,
+            low: true
+        };
+        let autoRefreshInterval;
+        let autoRefreshEnabled = true;
+
+        // Initialize the application
+        document.addEventListener('DOMContentLoaded', function() {
+            initializeMap();
+            setupEventListeners();
+            initializeNavigation();
+            renderCurrentView();
+            updateStatistics();
+            updateLastUpdatedTime();
+            startAutoRefresh();
+        });
+
+        function initializeMap() {
+            map = L.map('map').setView([23.2156, 72.6369], 10);
+            L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+                attribution: '&copy; OpenStreetMap contributors'
+            }).addTo(map);
+            
+            // Add incident markers
+            renderIncidents();
+        }
+
+        function setupEventListeners() {
+            // Filter Modal
+            document.getElementById('openFilterModal').addEventListener('click', openFilterModal);
+            document.getElementById('closeFilterModal').addEventListener('click', closeFilterModal);
+            document.getElementById('applyFilters').addEventListener('click', applyFilters);
+            document.getElementById('resetFilters').addEventListener('click', resetFilters);
+
+            // Auto-refresh toggle
+            document.getElementById('autoRefreshToggle').addEventListener('change', toggleAutoRefresh);
+            document.getElementById('toggleAutoRefresh').addEventListener('click', toggleAutoRefreshButton);
+
+            // Refresh buttons
+            document.getElementById('refreshNow').addEventListener('click', refreshData);
+            document.getElementById('refreshData').addEventListener('click', refreshData);
+
+            // Map controls
+            document.getElementById('zoomIn').addEventListener('click', () => map.zoomIn());
+            document.getElementById('zoomOut').addEventListener('click', () => map.zoomOut());
+            document.getElementById('locateGujarat').addEventListener('click', () => map.setView([23.2156, 72.6369], 10));
+            document.getElementById('showAllMarkers').addEventListener('click', showAllMarkers);
+
+            // Navigation
+            document.getElementById('navMobileToggle').addEventListener('click', toggleMobileMenu);
+
+            // Table search
+            document.getElementById('tableSearch').addEventListener('input', debounce(filterTable, 300));
+            document.getElementById('historySearch').addEventListener('input', debounce(filterHistory, 300));
+
+            // Export data
+            document.getElementById('exportData').addEventListener('click', exportData);
+
+            // Clear history filter
+            document.getElementById('clearHistory').addEventListener('click', clearHistoryFilter);
+        }
+
+        function initializeNavigation() {
+            document.querySelectorAll('.nav-link').forEach(link => {
+                link.addEventListener('click', function(e) {
+                    e.preventDefault();
+                    const view = this.getAttribute('data-view');
+                    switchView(view);
+                });
+            });
+        }
+
+        function switchView(viewName) {
+            currentView = viewName;
+            
+            // Update active nav link
+            document.querySelectorAll('.nav-link').forEach(link => {
+                link.classList.remove('active');
+                if (link.getAttribute('data-view') === viewName) {
+                    link.classList.add('active');
+                }
+            });
+            
+            // Close mobile menu
+            document.getElementById('navLinks').classList.remove('active');
+            
+            // Render the selected view
+            renderCurrentView();
+        }
+
+        function renderCurrentView() {
+            // Hide all views
+            document.querySelectorAll('.view-content').forEach(view => {
+                view.style.display = 'none';
+            });
+            
+            // Show current view
+            document.querySelector(`.${currentView}-view`).style.display = 'block';
+            
+            // Render view-specific content
+            switch(currentView) {
+                case 'map':
+                    setTimeout(() => map.invalidateSize(), 100);
+                    break;
+                case 'dashboard':
+                    renderDashboard();
+                    break;
+                case 'incidents':
+                    renderIncidentTable();
+                    break;
+                case 'routes':
+                    renderRoutesView();
+                    break;
+                case 'airports':
+                    renderAirportsView();
+                    break;
+                case 'history':
+                    renderHistoryView();
+                    break;
+            }
+        }
+
+        function renderDashboard() {
+            // Render popular routes
+            const routesContainer = document.getElementById('popularRoutes');
+            routesContainer.innerHTML = popularRoutes.map(route => `
+                <div class="route-card">
+                    <div class="route-header">
+                        <div class="route-name">${route.name}</div>
+                        <div class="route-time">${route.time}</div>
+                    </div>
+                    <div class="route-details">
+                        <div class="route-distance">
+                            <i class="fas fa-road"></i> ${route.distance}
+                        </div>
+                        <span class="route-congestion ${route.congestion}">
+                            <i class="fas fa-${route.congestion === 'high' ? 'exclamation-triangle' : route.congestion === 'medium' ? 'exclamation-circle' : 'info-circle'}"></i>
+                            ${route.congestion.toUpperCase()}
+                        </span>
+                    </div>
+                    <div class="route-info">
+                        <i class="fas fa-info-circle"></i> Alternative: ${route.alternative}
+                    </div>
+                </div>
+            `).join('');
+
+            // Render airport parking
+            const parkingContainer = document.getElementById('airportParking');
+            parkingContainer.innerHTML = airportParking.map(airport => `
+                <div class="parking-card">
+                    <div class="parking-name">${airport.name}</div>
+                    <div class="parking-location">
+                        <i class="fas fa-map-marker-alt"></i> ${airport.location}
+                    </div>
+                    <div class="parking-availability ${airport.status}">
+                        ${airport.available}
+                        <span style="font-size: 1rem;">/${airport.total}</span>
+                    </div>
+                    <div class="parking-status">
+                        ${getParkingStatusText(airport)}
+                    </div>
+                    <div class="parking-progress">
+                        <div class="parking-progress-bar ${airport.status}" 
+                             style="width: ${(airport.available/airport.total)*100}%"></div>
+                    </div>
+                    <div style="font-size: 0.875rem; color: var(--gray-color);">
+                        ${Math.round((airport.available/airport.total)*100)}% available
+                    </div>
+                </div>
+            `).join('');
+
+            // Update dashboard statistics
+            updateDashboardStats();
+        }
+
+        function updateDashboardStats() {
+            const incidents = getFilteredIncidents();
+            
+            // Incident distribution
+            document.getElementById('dashboardAccidents').textContent = 
+                incidents.filter(i => i.type === 'accident').length;
+            document.getElementById('dashboardClosures').textContent = 
+                incidents.filter(i => i.type === 'closure').length;
+            document.getElementById('dashboardOpenings').textContent = 
+                incidents.filter(i => i.type === 'opening').length;
+            document.getElementById('dashboardBlockages').textContent = 
+                incidents.filter(i => i.type === 'blockage').length;
+            
+            // Response metrics (simulated)
+            document.getElementById('responseTime').textContent = '18m';
+            document.getElementById('clearanceTime').textContent = '2.3h';
+            document.getElementById('activeTeams').textContent = '8';
+            document.getElementById('resolvedToday').textContent = incidents.filter(i => i.status === 'resolved').length;
+        }
+
+        function getParkingStatusText(airport) {
+            const percentage = (airport.available / airport.total) * 100;
+            if (percentage > 50) return 'Good availability';
+            if (percentage > 20) return 'Limited spots';
+            return 'Almost full';
+        }
+
+        function renderIncidentTable() {
+            const incidents = getFilteredIncidents();
+            const tableBody = document.querySelector('#incidentTable tbody');
+            
+            tableBody.innerHTML = incidents.map(incident => `
+                <tr>
+                    <td>
+                        <span class="table-type-badge ${incident.type}">
+                            <i class="fas fa-${getIncidentIcon(incident.type)}"></i>
+                            ${incident.type.charAt(0).toUpperCase() + incident.type.slice(1)}
+                        </span>
+                    </td>
+                    <td><strong>${incident.location}</strong></td>
+                    <td>${incident.description}</td>
+                    <td>
+                        <span style="color: ${getSeverityColor(incident.severity)}; font-weight: 600;">
+                            ${incident.severity.charAt(0).toUpperCase() + incident.severity.slice(1)}
+                        </span>
+                    </td>
+                    <td>
+                        <span class="table-status ${incident.status}">
+                            <i class="fas fa-${incident.status === 'active' ? 'exclamation-circle' : 'check-circle'}"></i>
+                            ${incident.status.charAt(0).toUpperCase() + incident.status.slice(1)}
+                        </span>
+                    </td>
+                    <td>${formatDateTime(incident.timestamp)}</td>
+                    <td>
+                        <div class="table-actions">
+                            <button class="table-btn view" onclick="showIncidentDetails(${incident.id})">
+                                <i class="fas fa-eye"></i> View
+                            </button>
+                            <button class="table-btn" onclick="zoomToIncident(${incident.id})">
+                                <i class="fas fa-map-marker-alt"></i> Map
+                            </button>
+                        </div>
+                    </td>
+                </tr>
+            `).join('');
+        }
+
+        function renderRoutesView() {
+            const routesContainer = document.getElementById('allRoutes');
+            routesContainer.innerHTML = popularRoutes.map(route => `
+                <div class="route-card">
+                    <div class="route-header">
+                        <div class="route-name">${route.name}</div>
+                        <div class="route-time">${route.time}</div>
+                    </div>
+                    <div class="route-details">
+                        <div class="route-distance">
+                            <i class="fas fa-road"></i> ${route.distance}
+                        </div>
+                        <span class="route-congestion ${route.congestion}">
+                            <i class="fas fa-${route.congestion === 'high' ? 'exclamation-triangle' : route.congestion === 'medium' ? 'exclamation-circle' : 'info-circle'}"></i>
+                            ${route.congestion.toUpperCase()}
+                        </span>
+                    </div>
+                    <div class="route-info">
+                        <i class="fas fa-info-circle"></i> Alternative route: ${route.alternative}
+                    </div>
+                </div>
+            `).join('');
+            
+            // Update route statistics
+            document.getElementById('totalRoutes').textContent = popularRoutes.length;
+            document.getElementById('avgTravelTime').textContent = '2.3h';
+            document.getElementById('highCongestion').textContent = 
+                popularRoutes.filter(r => r.congestion === 'high').length;
+            document.getElementById('alternativeRoutes').textContent = '12';
+        }
+
+        function renderAirportsView() {
+            const parkingContainer = document.getElementById('allAirportParking');
+            parkingContainer.innerHTML = airportParking.map(airport => `
+                <div class="parking-card">
+                    <div class="parking-name">${airport.name}</div>
+                    <div class="parking-location">
+                        <i class="fas fa-map-marker-alt"></i> ${airport.location}
+                    </div>
+                    <div class="parking-availability ${airport.status}">
+                        ${airport.available}
+                        <span style="font-size: 1rem;">/${airport.total}</span>
+                    </div>
+                    <div class="parking-status">
+                        ${getParkingStatusText(airport)}
+                    </div>
+                    <div class="parking-progress">
+                        <div class="parking-progress-bar ${airport.status}" 
+                             style="width: ${(airport.available/airport.total)*100}%"></div>
+                    </div>
+                    <div style="font-size: 0.875rem; color: var(--gray-color); margin-top: 0.5rem;">
+                        Last updated: 5 min ago
+                    </div>
+                </div>
+            `).join('');
+            
+            // Calculate and display airport statistics
+            const totalSpaces = airportParking.reduce((sum, a) => sum + a.total, 0);
+            const availableSpaces = airportParking.reduce((sum, a) => sum + a.available, 0);
+            const occupancyRate = Math.round(((totalSpaces - availableSpaces) / totalSpaces) * 100);
+            
+            document.getElementById('totalAirports').textContent = airportParking.length;
+            document.getElementById('totalSpaces').textContent = totalSpaces;
+            document.getElementById('availableSpaces').textContent = availableSpaces;
+            document.getElementById('occupancyRate').textContent = `${occupancyRate}%`;
+        }
+
+        function renderHistoryView() {
+            const incidents = getFilteredIncidents();
+            const tableBody = document.querySelector('#historyTable tbody');
+            
+            // Simulate historical data by modifying timestamps
+            const historicalIncidents = incidents.map(incident => ({
+                ...incident,
+                timestamp: new Date(Date.now() - Math.random() * 7 * 24 * 60 * 60 * 1000).toISOString(),
+                resolved: Math.random() > 0.3 ? new Date(Date.now() - Math.random() * 2 * 24 * 60 * 60 * 1000).toISOString() : null,
+                status: Math.random() > 0.3 ? 'resolved' : 'active'
+            }));
+            
+            tableBody.innerHTML = historicalIncidents.map(incident => `
+                <tr>
+                    <td>
+                        <span class="table-type-badge ${incident.type}">
+                            <i class="fas fa-${getIncidentIcon(incident.type)}"></i>
+                            ${incident.type.charAt(0).toUpperCase() + incident.type.slice(1)}
+                        </span>
+                    </td>
+                    <td><strong>${incident.location}</strong></td>
+                    <td>${incident.description}</td>
+                    <td>
+                        <span style="color: ${getSeverityColor(incident.severity)}; font-weight: 600;">
+                            ${incident.severity.charAt(0).toUpperCase() + incident.severity.slice(1)}
+                        </span>
+                    </td>
+                    <td>
+                        <span class="table-status ${incident.status}">
+                            <i class="fas fa-${incident.status === 'active' ? 'exclamation-circle' : 'check-circle'}"></i>
+                            ${incident.status.charAt(0).toUpperCase() + incident.status.slice(1)}
+                        </span>
+                    </td>
+                    <td>${formatDateTime(incident.timestamp)}</td>
+                    <td>${incident.resolved ? formatDateTime(incident.resolved) : '—'}</td>
+                </tr>
+            `).join('');
+        }
+
+        function renderIncidents() {
+            // Clear existing markers
+            incidentMarkers.forEach(marker => map.removeLayer(marker));
+            incidentMarkers = [];
+            
+            // Get filtered incidents
+            const incidents = getFilteredIncidents();
+            
+            // Add markers for each incident
+            incidents.forEach(incident => {
+                const marker = L.marker([incident.latitude, incident.longitude], {
+                    icon: getMarkerIcon(incident.type)
+                });
+                
+                marker.bindPopup(`
+                    <div style="min-width: 250px;">
+                        <h3 style="margin: 0 0 10px 0; color: ${getSeverityColor(incident.severity)};">
+                            <i class="fas fa-${getIncidentIcon(incident.type)}"></i>
+                            ${incident.type.charAt(0).toUpperCase() + incident.type.slice(1)}
+                        </h3>
+                        <p><strong>Location:</strong> ${incident.location}</p>
+                        <p><strong>Description:</strong> ${incident.description}</p>
+                        <p><strong>Severity:</strong> ${incident.severity}</p>
+                        <p><strong>Status:</strong> ${incident.status}</p>
+                        <p><strong>Reported:</strong> ${formatDateTime(incident.timestamp)}</p>
+                        ${incident.estimatedClearance ? `<p><strong>Est. Clearance:</strong> ${incident.estimatedClearance}</p>` : ''}
+                    </div>
+                `);
+                
+                marker.addTo(map);
+                incidentMarkers.push(marker);
+            });
+            
+            // Update statistics
+            updateStatistics();
+        }
+
+        function getMarkerIcon(type) {
+            const iconColors = {
+                accident: '#e01b24',
+                closure: '#ff7800',
+                opening: '#26a269',
+                blockage: '#f5c211'
+            };
+            
+            return L.divIcon({
+                html: `<div style="background-color: ${iconColors[type]}; 
+                                 width: 24px; 
+                                 height: 24px; 
+                                 border-radius: 50%; 
+                                 border: 3px solid white;
+                                 box-shadow: 0 2px 8px rgba(0,0,0,0.3);">
+                         <i class="fas fa-${getIncidentIcon(type)}" 
+                            style="color: white; 
+                                   font-size: 12px; 
+                                   position: absolute;
+                                   top: 50%;
+                                   left: 50%;
+                                   transform: translate(-50%, -50%);"></i>
+                       </div>`,
+                className: 'custom-marker',
+                iconSize: [24, 24],
+                iconAnchor: [12, 12]
+            });
+        }
+
+        function getIncidentIcon(type) {
+            const icons = {
+                accident: 'car-crash',
+                closure: 'road',
+                opening: 'road',
+                blockage: 'traffic-light'
+            };
+            return icons[type] || 'exclamation-triangle';
+        }
+
+        function getSeverityColor(severity) {
+            const colors = {
+                high: '#e01b24',
+                medium: '#ff7800',
+                low: '#26a269'
+            };
+            return colors[severity] || '#718096';
+        }
+
+        function formatDateTime(timestamp) {
+            const date = new Date(timestamp);
+            return date.toLocaleDateString('en-IN', { 
+                day: '2-digit', 
+                month: 'short', 
+                year: 'numeric' 
+            }) + ' ' + date.toLocaleTimeString('en-IN', { 
+                hour: '2-digit', 
+                minute: '2-digit' 
+            });
+        }
+
+        function updateStatistics() {
+            const incidents = getFilteredIncidents();
+            
+            // Update main statistics
+            document.getElementById('totalIncidents').textContent = incidents.length;
+            document.getElementById('activeIncidents').textContent = 
+                incidents.filter(i => i.status === 'active').length;
+            document.getElementById('resolvedIncidents').textContent = 
+                incidents.filter(i => i.status === 'resolved').length;
+            document.getElementById('highSeverity').textContent = 
+                incidents.filter(i => i.severity === 'high').length;
+            
+            // Update filter counts in modal
+            updateFilterCounts();
+            
+            // Update view-specific data if needed
+            if (currentView === 'dashboard') {
+                updateDashboardStats();
+            }
+        }
+
+        function updateFilterCounts() {
+            const incidents = mockIncidents.filter(i => i.region === activeFilters.region);
+            
+            // Incident type counts
+            document.getElementById('accidentCount').textContent = 
+                incidents.filter(i => i.type === 'accident').length;
+            document.getElementById('closureCount').textContent = 
+                incidents.filter(i => i.type === 'closure').length;
+            document.getElementById('openingCount').textContent = 
+                incidents.filter(i => i.type === 'opening').length;
+            document.getElementById('blockageCount').textContent = 
+                incidents.filter(i => i.type === 'blockage').length;
+            
+            // Severity counts
+            document.getElementById('highSeverityCount').textContent = 
+                incidents.filter(i => i.severity === 'high').length;
+            document.getElementById('mediumSeverityCount').textContent = 
+                incidents.filter(i => i.severity === 'medium').length;
+            document.getElementById('lowSeverityCount').textContent = 
+                incidents.filter(i => i.severity === 'low').length;
+        }
+
+        function getFilteredIncidents() {
+            return mockIncidents.filter(incident => {
+                // Region filter
+                if (activeFilters.region !== 'all' && incident.region !== activeFilters.region) {
+                    return false;
+                }
+                
+                // Incident type filter
+                if (!activeFilters[incident.type]) {
+                    return false;
+                }
+                
+                // Status filter
+                if (!activeFilters[incident.status]) {
+                    return false;
+                }
+                
+                // Severity filter
+                if (!activeFilters[incident.severity]) {
+                    return false;
+                }
+                
+                return true;
+            });
+        }
+
+        function openFilterModal() {
+            document.getElementById('filterModal').classList.add('active');
+            
+            // Set current filter values
+            document.querySelector(`input[name="region"][value="${activeFilters.region}"]`).checked = true;
+            
+            ['accident', 'closure', 'opening', 'blockage'].forEach(type => {
+                document.querySelector(`.incident-filter[value="${type}"]`).checked = activeFilters[type];
+            });
+            
+            ['active', 'resolved'].forEach(status => {
+                document.querySelector(`.status-filter[value="${status}"]`).checked = activeFilters[status];
+            });
+            
+            ['high', 'medium', 'low'].forEach(severity => {
+                document.querySelector(`.severity-filter[value="${severity}"]`).checked = activeFilters[severity];
+            });
+            
+            // Update counts
+            updateFilterCounts();
+        }
+
+        function closeFilterModal() {
+            document.getElementById('filterModal').classList.remove('active');
+        }
+
+        function applyFilters() {
+            // Get region filter
+            const regionFilter = document.querySelector('input[name="region"]:checked').value;
+            activeFilters.region = regionFilter;
+            
+            // Get incident type filters
+            ['accident', 'closure', 'opening', 'blockage'].forEach(type => {
+                activeFilters[type] = document.querySelector(`.incident-filter[value="${type}"]`).checked;
+            });
+            
+            // Get status filters
+            ['active', 'resolved'].forEach(status => {
+                activeFilters[status] = document.querySelector(`.status-filter[value="${status}"]`).checked;
+            });
+            
+            // Get severity filters
+            ['high', 'medium', 'low'].forEach(severity => {
+                activeFilters[severity] = document.querySelector(`.severity-filter[value="${severity}"]`).checked;
+            });
+            
+            // Apply filters
+            renderIncidents();
+            
+            // Update current view if it shows incidents
+            if (currentView === 'incidents') {
+                renderIncidentTable();
+            } else if (currentView === 'history') {
+                renderHistoryView();
+            } else if (currentView === 'dashboard') {
+                updateDashboardStats();
+            }
+            
+            closeFilterModal();
+            
+            // Show confirmation
+            showNotification('Filters applied successfully!');
+        }
+
+        function resetFilters() {
+            // Reset to default filters
+            activeFilters = {
+                region: "gujarat",
+                accident: true,
+                closure: true,
+                opening: true,
+                blockage: true,
+                active: true,
+                resolved: false,
+                high: true,
+                medium: true,
+                low: true
+            };
+            
+            // Update modal UI
+            document.querySelector('input[name="region"][value="gujarat"]').checked = true;
+            
+            ['accident', 'closure', 'opening', 'blockage'].forEach(type => {
+                document.querySelector(`.incident-filter[value="${type}"]`).checked = true;
+            });
+            
+            document.querySelector('.status-filter[value="active"]').checked = true;
+            document.querySelector('.status-filter[value="resolved"]').checked = false;
+            
+            ['high', 'medium', 'low'].forEach(severity => {
+                document.querySelector(`.severity-filter[value="${severity}"]`).checked = true;
+            });
+            
+            // Apply default filters
+            renderIncidents();
+            
+            if (currentView === 'incidents') {
+                renderIncidentTable();
+            } else if (currentView === 'history') {
+                renderHistoryView();
+            } else if (currentView === 'dashboard') {
+                updateDashboardStats();
+            }
+            
+            showNotification('All filters have been reset');
+        }
+
+        function toggleAutoRefresh() {
+            autoRefreshEnabled = document.getElementById('autoRefreshToggle').checked;
+            document.getElementById('refreshStatus').textContent = autoRefreshEnabled ? 'ON' : 'OFF';
+            
+            if (autoRefreshEnabled) {
+                startAutoRefresh();
+            } else {
+                stopAutoRefresh();
+            }
+        }
+
+        function toggleAutoRefreshButton() {
+            autoRefreshEnabled = !autoRefreshEnabled;
+            document.getElementById('autoRefreshToggle').checked = autoRefreshEnabled;
+            document.getElementById('refreshStatus').textContent = autoRefreshEnabled ? 'ON' : 'OFF';
+            
+            if (autoRefreshEnabled) {
+                startAutoRefresh();
+            } else {
+                stopAutoRefresh();
+            }
+        }
+
+        function startAutoRefresh() {
+            if (autoRefreshInterval) {
+                clearInterval(autoRefreshInterval);
+            }
+            
+            autoRefreshInterval = setInterval(() => {
+                refreshData();
+            }, 15000); // 15 seconds
+        }
+
+        function stopAutoRefresh() {
+            if (autoRefreshInterval) {
+                clearInterval(autoRefreshInterval);
+                autoRefreshInterval = null;
+            }
+        }
+
+        function refreshData() {
+            // Show loading spinner
+            document.getElementById('loadingSpinner').classList.add('active');
+            
+            // Simulate API call
+            setTimeout(() => {
+                // Update incidents with random changes
+                mockIncidents.forEach(incident => {
+                    // Randomly change some statuses
+                    if (Math.random() > 0.8) {
+                        incident.status = incident.status === 'active' ? 'resolved' : 'active';
+                    }
+                    
+                    // Randomly update timestamps
+                    if (Math.random() > 0.9) {
+                        incident.timestamp = new Date().toISOString();
+                    }
+                });
+                
+                // Re-render based on current view
+                if (currentView === 'map') {
+                    renderIncidents();
+                } else if (currentView === 'dashboard') {
+                    renderDashboard();
+                } else if (currentView === 'incidents') {
+                    renderIncidentTable();
+                } else if (currentView === 'history') {
+                    renderHistoryView();
+                }
+                
+                // Update statistics
+                updateStatistics();
+                updateLastUpdatedTime();
+                
+                // Hide loading spinner
+                document.getElementById('loadingSpinner').classList.remove('active');
+                
+                // Show notification
+                showNotification('Data refreshed successfully!');
+            }, 1000);
+        }
+
+        function updateLastUpdatedTime() {
+            const now = new Date();
+            const timeString = now.toLocaleTimeString('en-IN', { 
+                hour: '2-digit', 
+                minute: '2-digit',
+                second: '2-digit'
+            });
+            
+            document.getElementById('lastUpdated').textContent = `Last updated: ${timeString}`;
+            document.getElementById('footerUpdated').textContent = timeString;
+        }
+
+        function showAllMarkers() {
+            if (incidentMarkers.length === 0) return;
+            
+            const group = new L.featureGroup(incidentMarkers);
+            map.fitBounds(group.getBounds().pad(0.1));
+        }
+
+        function toggleMobileMenu() {
+            document.getElementById('navLinks').classList.toggle('active');
+        }
+
+        function filterTable() {
+            const searchTerm = document.getElementById('tableSearch').value.toLowerCase();
+            const rows = document.querySelectorAll('#incidentTable tbody tr');
+            
+            rows.forEach(row => {
+                const text = row.textContent.toLowerCase();
+                row.style.display = text.includes(searchTerm) ? '' : 'none';
+            });
+        }
+
+        function filterHistory() {
+            const searchTerm = document.getElementById('historySearch').value.toLowerCase();
+            const rows = document.querySelectorAll('#historyTable tbody tr');
+            
+            rows.forEach(row => {
+                const text = row.textContent.toLowerCase();
+                row.style.display = text.includes(searchTerm) ? '' : 'none';
+            });
+        }
+
+        function debounce(func, wait) {
+            let timeout;
+            return function executedFunction(...args) {
+                const later = () => {
+                    clearTimeout(timeout);
+                    func(...args);
+                };
+                clearTimeout(timeout);
+                timeout = setTimeout(later, wait);
+            };
+        }
+
+        function showIncidentDetails(id) {
+            const incident = mockIncidents.find(i => i.id === id);
+            if (!incident) return;
+            
+            alert(`Incident Details:\n\n` +
+                  `Type: ${incident.type}\n` +
+                  `Location: ${incident.location}\n` +
+                  `Description: ${incident.description}\n` +
+                  `Severity: ${incident.severity}\n` +
+                  `Status: ${incident.status}\n` +
+                  `Reported: ${formatDateTime(incident.timestamp)}\n` +
+                  `Region: ${incident.region}\n` +
+                  `Estimated Clearance: ${incident.estimatedClearance || 'N/A'}`);
+        }
+
+        function zoomToIncident(id) {
+            const incident = mockIncidents.find(i => i.id === id);
+            if (!incident) return;
+            
+            // Switch to map view
+            switchView('map');
+            
+            // Zoom to incident location
+            setTimeout(() => {
+                map.setView([incident.latitude, incident.longitude], 15);
+                
+                // Open popup if marker exists
+                const marker = incidentMarkers.find(m => 
+                    m.getLatLng().lat === incident.latitude && 
+                    m.getLatLng().lng === incident.longitude
+                );
+                
+                if (marker) {
+                    marker.openPopup();
+                }
+            }, 100);
+        }
+
+        function showNotification(message) {
+            // Create notification element
+            const notification = document.createElement('div');
+            notification.innerHTML = `
+                <div style="position: fixed; top: 20px; right: 20px; background: var(--secondary-color); 
+                          color: white; padding: 1rem 1.5rem; border-radius: 8px; box-shadow: var(--card-shadow);
+                          z-index: 3000; display: flex; align-items: center; gap: 0.75rem; animation: slideIn 0.3s ease;">
+                    <i class="fas fa-check-circle"></i>
+                    <span>${message}</span>
+                </div>
+            `;
+            
+            document.body.appendChild(notification);
+            
+            // Remove after 3 seconds
+            setTimeout(() => {
+                notification.style.animation = 'slideOut 0.3s ease';
+                setTimeout(() => notification.remove(), 300);
+            }, 3000);
+        }
+
+        function exportData() {
+            const incidents = getFilteredIncidents();
+            const csv = convertToCSV(incidents);
+            downloadCSV(csv, 'incidents_export.csv');
+            showNotification('Data exported successfully!');
+        }
+
+        function convertToCSV(data) {
+            const headers = ['Type', 'Location', 'Description', 'Severity', 'Status', 'Timestamp', 'Region'];
+            const rows = data.map(item => [
+                item.type,
+                item.location,
+                `"${item.description}"`,
+                item.severity,
+                item.status,
+                formatDateTime(item.timestamp),
+                item.region
+            ]);
+            
+            return [headers, ...rows].map(row => row.join(',')).join('\n');
+        }
+
+        function downloadCSV(csv, filename) {
+            const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+            const url = window.URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = filename;
+            a.click();
+            window.URL.revokeObjectURL(url);
+        }
+
+        function clearHistoryFilter() {
+            document.getElementById('historySearch').value = '';
+            filterHistory();
+        }
+
+        // Close modal when clicking outside
+        document.getElementById('filterModal').addEventListener('click', function(e) {
+            if (e.target === this) {
+                closeFilterModal();
+            }
+        });
+
+        // Close modal with Escape key
+        document.addEventListener('keydown', function(e) {
+            if (e.key === 'Escape' && document.getElementById('filterModal').classList.contains('active')) {
+                closeFilterModal();
+            }
+        });
+
+        // Initialize with first render
+        renderIncidents();
+        updateLastUpdatedTime();
+    </script>
+</body>
+</html>
